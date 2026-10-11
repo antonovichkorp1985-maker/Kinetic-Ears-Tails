@@ -10,6 +10,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -491,11 +492,11 @@ public class EarsTailCustomizationScreen extends Screen {
     }
 
     @Override
-    public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
-        renderBackground(poseStack);
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
 
-        fill(poseStack, 15, 30, width / 2 - 35, height - 35, 0xBB161412);
-        drawCenteredString(poseStack, font, "🔴 3D Вид: ЛКМ=Вращение X/Y | ПКМ=Наклон Z/Зум | СКМ=Сдвиг", (width / 2 - 35) / 2 + 10, 35, 0xFFEE8C1E);
+        graphics.fill( 15, 30, width / 2 - 35, height - 35, 0xBB161412);
+        graphics.drawCenteredString(font, "🔴 3D Вид: ЛКМ=Вращение X/Y | ПКМ=Наклон Z/Зум | СКМ=Сдвиг", (width / 2 - 35) / 2 + 10, 35, 0xFFEE8C1E);
 
         if (Minecraft.getInstance().player != null) {
             int prevX = (width / 2 - 35) / 2 + 10;
@@ -503,23 +504,23 @@ public class EarsTailCustomizationScreen extends Screen {
             renderCustomEntityPreview(prevX, prevY, this.previewScale, this.playerPreviewRotation, this.previewPitch, this.previewRoll, this.previewOffsetX, this.previewOffsetY, Minecraft.getInstance().player);
         }
 
-        drawString(poseStack, font, "Форма: " + getEarShapeName(localData.getEarShape()), 22, height - 64, 0xF5C037);
-        drawString(poseStack, font, "Режим: " + getTailCountName(localData.getTailCount()), 22, height - 52, 0xF5C037);
+        graphics.drawString(font, "Форма: " + getEarShapeName(localData.getEarShape()), 22, height - 64, 0xF5C037);
+        graphics.drawString(font, "Режим: " + getTailCountName(localData.getTailCount()), 22, height - 52, 0xF5C037);
 
-        fill(poseStack, width / 2 - 30, 35, width - 15, height - 35, 0xBB1E1A17);
+        graphics.fill( width / 2 - 30, 35, width - 15, height - 35, 0xBB1E1A17);
 
         if (activeTab == 3) {
             int infoTop = 42 + 152;
-            drawString(poseStack, font, "ℹ️ ПОДСКАЗКА ПО ЮВ-РАЗВЁРТКЕ 64x64 (БЕЗ НАЛОЖЕНИЙ):", width / 2 - 20, infoTop, 0xFFEE8C1E);
-            drawString(poseStack, font, "1. Нажми [💾 Скачать понятный шаблон развёртки (64x64.png)].", width / 2 - 20, infoTop + 12, 0xDDDDDD);
-            drawString(poseStack, font, "2. В папке игры (.minecraft) появится 'kinetic_template.png'.", width / 2 - 20, infoTop + 22, 0xAAAAAA);
-            drawString(poseStack, font, "   • Полоса Y=0..15 — Внешняя шерсть Ушек.", width / 2 - 20, infoTop + 32, 0x37C0F5);
-            drawString(poseStack, font, "   • Полоса Y=16..31 — Внутренняя шерсть раковины и Бантик (X=48..63).", width / 2 - 20, infoTop + 42, 0x2ECC71);
-            drawString(poseStack, font, "   • Полоса Y=32..63 — Шерсть Хвоста (Y=32..47) и его Кончика (Y=48..63).", width / 2 - 20, infoTop + 52, 0xF5C037);
-            drawString(poseStack, font, "3. Раскрась в редакторе, сохрани как 'kinetic_custom.png' и загрузи!", width / 2 - 20, infoTop + 62, 0xDDDDDD);
+            graphics.drawString(font, "ℹ️ ПОДСКАЗКА ПО ЮВ-РАЗВЁРТКЕ 64x64 (БЕЗ НАЛОЖЕНИЙ):", width / 2 - 20, infoTop, 0xFFEE8C1E);
+            graphics.drawString(font, "1. Нажми [💾 Скачать понятный шаблон развёртки (64x64.png)].", width / 2 - 20, infoTop + 12, 0xDDDDDD);
+            graphics.drawString(font, "2. В папке игры (.minecraft) появится 'kinetic_template.png'.", width / 2 - 20, infoTop + 22, 0xAAAAAA);
+            graphics.drawString(font, "   • Полоса Y=0..15 — Внешняя шерсть Ушек.", width / 2 - 20, infoTop + 32, 0x37C0F5);
+            graphics.drawString(font, "   • Полоса Y=16..31 — Внутренняя шерсть раковины и Бантик (X=48..63).", width / 2 - 20, infoTop + 42, 0x2ECC71);
+            graphics.drawString(font, "   • Полоса Y=32..63 — Шерсть Хвоста (Y=32..47) и его Кончика (Y=48..63).", width / 2 - 20, infoTop + 52, 0xF5C037);
+            graphics.drawString(font, "3. Раскрась в редакторе, сохрани как 'kinetic_custom.png' и загрузи!", width / 2 - 20, infoTop + 62, 0xDDDDDD);
         }
 
-        super.render(poseStack, mouseX, mouseY, partialTick);
+        super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     public static void renderCustomEntityPreview(int pPosX, int pPosY, float pScale, float yawDeg, float pitchDeg, float rollDeg, float offsetX, float offsetY, LivingEntity pLivingEntity) {
