@@ -21,3 +21,8 @@ crash-reports/
 # OS
 Thumbs.db
 .DS_Store
+
+# Multi-version port build output
+ports/forge-1.19.2/.gradle/
+ports/forge-1.19.2/build/
+ports/forge-1.19.2/run/

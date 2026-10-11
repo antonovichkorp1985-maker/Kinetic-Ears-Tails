@@ -1,0 +1,30 @@
+name: Build Kinetic Ears & Tails (Forge 1.19.2)
+
+on:
+  push:
+    branches: [ 'arena/**' ]
+    paths:
+      - 'ports/forge-1.19.2/**'
+      - '.github/workflows/build-1.19.2.yml'
+  workflow_dispatch:
+
+jobs:
+  build-1-19-2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: ports/forge-1.19.2/*.gradle
+      - name: Build Forge 1.19.2 port
+        working-directory: ports/forge-1.19.2
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KineticEarsTails-1.19.2-2.1.1
+          path: ports/forge-1.19.2/build/libs/*.jar
