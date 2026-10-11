@@ -460,8 +460,8 @@ public class TailPhysicsEngine {
                 double lowestCeiling = Double.NaN;
                 AABB checkZone = new AABB(ex - 0.24D, topOfHeadY, ez - 0.24D,
                                           ex + 0.24D, topOfHeadY + 0.60D, ez + 0.24D);
-                BlockPos minPos = BlockPos.containing(checkZone.minX, checkZone.minY, checkZone.minZ);
-                BlockPos maxPos = BlockPos.containing(checkZone.maxX, checkZone.maxY, checkZone.maxZ);
+                BlockPos minPos = blockPos(checkZone.minX, checkZone.minY, checkZone.minZ);
+                BlockPos maxPos = blockPos(checkZone.maxX, checkZone.maxY, checkZone.maxZ);
                 for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
                     BlockState bState = level.getBlockState(pos);
                     if (isSolidBlock(bState, level, pos)) {
@@ -511,8 +511,8 @@ public class TailPhysicsEngine {
 
                 if (level != null) {
                     AABB sphereBox = getSegmentAABB(hb.worldX, hb.worldY, hb.worldZ, hb.radius);
-                    BlockPos minP = BlockPos.containing(sphereBox.minX, sphereBox.minY, sphereBox.minZ);
-                    BlockPos maxP = BlockPos.containing(sphereBox.maxX, sphereBox.maxY, sphereBox.maxZ);
+                    BlockPos minP = blockPos(sphereBox.minX, sphereBox.minY, sphereBox.minZ);
+                    BlockPos maxP = blockPos(sphereBox.maxX, sphereBox.maxY, sphereBox.maxZ);
                     for (BlockPos pos : BlockPos.betweenClosed(minP, maxP)) {
                         BlockState bState = level.getBlockState(pos);
                         if (isSolidBlock(bState, level, pos)) {
@@ -709,8 +709,8 @@ public class TailPhysicsEngine {
     }
 
     private void collideAndSquashChest(Level level, AABB zone, PlayerPhysicsData state, boolean isLeft) {
-        BlockPos minPos = BlockPos.containing(zone.minX, zone.minY, zone.minZ);
-        BlockPos maxPos = BlockPos.containing(zone.maxX, zone.maxY, zone.maxZ);
+        BlockPos minPos = blockPos(zone.minX, zone.minY, zone.minZ);
+        BlockPos maxPos = blockPos(zone.maxX, zone.maxY, zone.maxZ);
         for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
             BlockState bState = level.getBlockState(pos);
             if (isSolidBlock(bState, level, pos)) {
@@ -740,8 +740,8 @@ public class TailPhysicsEngine {
     }
 
     private void collideAndSquashHips(Level level, AABB zone, PlayerPhysicsData state, boolean isLeft) {
-        BlockPos minPos = BlockPos.containing(zone.minX, zone.minY, zone.minZ);
-        BlockPos maxPos = BlockPos.containing(zone.maxX, zone.maxY, zone.maxZ);
+        BlockPos minPos = blockPos(zone.minX, zone.minY, zone.minZ);
+        BlockPos maxPos = blockPos(zone.maxX, zone.maxY, zone.maxZ);
         for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
             BlockState bState = level.getBlockState(pos);
             if (isSolidBlock(bState, level, pos)) {
@@ -771,8 +771,8 @@ public class TailPhysicsEngine {
     }
 
     private void collideAndSquashPouch(Level level, AABB zone, PlayerPhysicsData state) {
-        BlockPos minPos = BlockPos.containing(zone.minX, zone.minY, zone.minZ);
-        BlockPos maxPos = BlockPos.containing(zone.maxX, zone.maxY, zone.maxZ);
+        BlockPos minPos = blockPos(zone.minX, zone.minY, zone.minZ);
+        BlockPos maxPos = blockPos(zone.maxX, zone.maxY, zone.maxZ);
         for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
             BlockState bState = level.getBlockState(pos);
             if (isSolidBlock(bState, level, pos)) {
@@ -835,5 +835,9 @@ public class TailPhysicsEngine {
     public static AABB getSegmentAABB(double worldX, double worldY, double worldZ, double radius) {
         return new AABB(worldX - radius, worldY - radius, worldZ - radius,
                 worldX + radius, worldY + radius, worldZ + radius);
+    }    private static BlockPos blockPos(double x, double y, double z) {
+        return new BlockPos(Mth.floor(x), Mth.floor(y), Mth.floor(z));
     }
+
+
 }
