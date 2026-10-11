@@ -388,7 +388,7 @@ public class PhysicsChain {
         // Искусственная «присадка» дистальной части была ещё одной скрытой позой.
         if (physicsMode == MODE_REALISTIC) return;
         if (sitBlend > 0.4D) return; // в обвиве старых режимов землю обрабатывает спираль
-        if (level == null || owner == null || !owner.isOnGround() || particles.size() < 2) return;
+        if (level == null || owner == null || !owner.onGround() || particles.size() < 2) return;
 
         boolean realistic = (physicsMode == MODE_REALISTIC);
         double maxGap = realistic ? 0.35D * (1.0D - 0.45D * moveBlend) : 0.45D;

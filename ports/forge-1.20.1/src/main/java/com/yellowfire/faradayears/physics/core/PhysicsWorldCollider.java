@@ -33,12 +33,12 @@ public class PhysicsWorldCollider {
 
         if (level == null) return new CollisionResult(result, false);
 
-        BlockPos minPos = new BlockPos(result.x - radius, result.y - radius, result.z - radius);
-        BlockPos maxPos = new BlockPos(result.x + radius, result.y + radius, result.z + radius);
+        BlockPos minPos = BlockPos.containing(result.x - radius, result.y - radius, result.z - radius);
+        BlockPos maxPos = BlockPos.containing(result.x + radius, result.y + radius, result.z + radius);
 
         for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
             BlockState bState = level.getBlockState(pos);
-            if (!bState.isAir() && bState.getMaterial().isSolid()) {
+            if (!bState.isAir() && bState.blocksMotion()) {
                 VoxelShape shape = bState.getCollisionShape(level, pos);
                 if (!shape.isEmpty()) {
                     AABB box = shape.bounds().move(pos).inflate(radius);
@@ -94,7 +94,7 @@ public class PhysicsWorldCollider {
                 for (int y = topY; y >= bottomY; y--) {
                     BlockPos pos = new BlockPos(x, y, z);
                     BlockState bState = level.getBlockState(pos);
-                    if (!bState.isAir() && bState.getMaterial().isSolid()) {
+                    if (!bState.isAir() && bState.blocksMotion()) {
                         VoxelShape shape = bState.getCollisionShape(level, pos);
                         if (!shape.isEmpty()) {
                             AABB box = shape.bounds().move(pos);

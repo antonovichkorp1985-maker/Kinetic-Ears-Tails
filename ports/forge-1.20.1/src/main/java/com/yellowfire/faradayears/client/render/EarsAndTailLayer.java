@@ -112,7 +112,7 @@ public class EarsAndTailLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
                 poseStack.translate(0.0D, 1.501D, 0.0D);
                 poseStack.scale(-1.0F, -1.0F, 1.0F);
                 float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
-                poseStack.mulPose(com.mojang.math.Vector3f.YP.rotationDegrees(-(180.0F - bodyRot)));
+                poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-(180.0F - bodyRot)));
 
                 poseStack.translate(-px, -py, -pz);
 
