@@ -533,9 +533,9 @@ public class EarsTailCustomizationScreen extends Screen {
         posestack1.translate(0.0D, 0.0D, 1000.0D);
         posestack1.scale(pScale, pScale, pScale);
 
-        com.mojang.math.Quaternion qRoll = com.mojang.math.Vector3f.ZP.rotationDegrees(180.0F + rollDeg);
-        com.mojang.math.Quaternion qPitch = com.mojang.math.Vector3f.XP.rotationDegrees(pitchDeg);
-        com.mojang.math.Quaternion qYaw = com.mojang.math.Vector3f.YP.rotationDegrees(yawDeg);
+        com.mojang.math.Quaternion qRoll = com.mojang.math.Axis.ZP.rotationDegrees(180.0F + rollDeg);
+        com.mojang.math.Quaternion qPitch = com.mojang.math.Axis.XP.rotationDegrees(pitchDeg);
+        com.mojang.math.Quaternion qYaw = com.mojang.math.Axis.YP.rotationDegrees(yawDeg);
 
         qRoll.mul(qPitch);
         qRoll.mul(qYaw);
