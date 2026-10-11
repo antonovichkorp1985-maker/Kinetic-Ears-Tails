@@ -35,14 +35,16 @@
 
 ---
 
-## 🖥️ Requirements
-* Minecraft **1.21.1**
-* Forge **43.3.0** or newer (`[43,)`)
-* Java **17**
+## 🖥️ Supported versions
+* Minecraft **1.19.2** — Forge 43.3.x, Java 17
+* Minecraft **1.20.1** — Forge 47.4.x, Java 17
+* Minecraft **1.21.1** — NeoForge 21.1.x, Java 21
+
+Choose the JAR matching both the Minecraft version and loader.
 
 ## 📥 Installation
-1. Install NeoForge 21.1.x.
-2. Copy `KineticEarsTails-1.21.1-2.1.0.jar` into your `.minecraft/mods/` folder.
+1. Install the matching Forge or NeoForge version listed above.
+2. Copy the matching `KineticEarsTails-<minecraft>-2.1.1.jar` into your `.minecraft/mods/` folder.
 3. Launch, press **V** (or **G**) in-game to open the customization GUI.
 
 ## 🛠️ Building from source

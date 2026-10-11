@@ -1,0 +1,46 @@
+name: Build Kinetic Ears & Tails (Forge 1.20.1)
+
+on:
+  push:
+    branches: [ 'arena/**' ]
+    tags: [ 'v*-forge-1.20.1' ]
+    paths:
+      - 'ports/forge-1.20.1/**'
+      - '.github/workflows/build-1.20.1.yml'
+  workflow_dispatch:
+
+jobs:
+  build-1-20-1:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+          cache-dependency-path: ports/forge-1.20.1/*.gradle
+      - name: Build Forge 1.20.1 port
+        working-directory: ports/forge-1.20.1
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KineticEarsTails-1.20.1-2.1.1
+          path: ports/forge-1.20.1/build/libs/*.jar
+
+      - name: Publish Forge 1.20.1 release asset
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ports/forge-1.20.1/build/libs/*.jar
+          name: Kinetic Ears & Tails 2.1.1 — Forge 1.20.1
+          body: |
+            Backport of Kinetic Ears & Tails 2.1.1 for Minecraft 1.20.1 and Forge 47.4.x.
+
+            Includes the realistic skeletal-muscular tail mode, distributed support for long tails,
+            soft-tissue collision profile, classic physics mode, multiplayer capability sync, and
+            the independent Kinetic branding. The unfinished pouch prototype is disabled.
