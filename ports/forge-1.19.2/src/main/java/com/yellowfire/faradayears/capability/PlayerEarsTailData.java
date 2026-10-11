@@ -143,7 +143,7 @@ public class PlayerEarsTailData {
         this.bodyJiggleStrength = other.bodyJiggleStrength;
     }
 
-    public void applyFaradayPreset() {
+    public void applyEmberTuftPreset() {
         this.showEars = true;
         this.showTail = true;
         this.earShape = 0;
@@ -248,7 +248,7 @@ public class PlayerEarsTailData {
         this.tailWagSpeed = 1.6f;
     }
 
-    public void applyFelixPreset() {
+    public void applyRibbonCatPreset() {
         this.showEars = true;
         this.showTail = true;
         this.earShape = 1;

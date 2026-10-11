@@ -32,6 +32,8 @@ public class EarsTailCustomizationScreen extends Screen {
     private int activeTab = 0; // 0 = Пресеты, 1 = Ушки, 2 = Хвост, 3 = Текстура
 
     private TextureCanvasWidget canvasWidget;
+    private boolean localDataLoaded = false;
+    private boolean widgetRebuildRequested = false;
     private float playerPreviewRotation = -35.0f; // Yaw
     private float previewPitch = 10.0f;           // Pitch
     private float previewRoll = 0.0f;             // Roll
@@ -40,13 +42,17 @@ public class EarsTailCustomizationScreen extends Screen {
     private float previewOffsetY = 0.0f;          // Screen Y offset
 
     public EarsTailCustomizationScreen() {
-        super(Component.literal("Настройка ушек и хвоста Фарадея"));
+        super(Component.literal("Kinetic Ears & Tails"));
     }
 
     @Override
     protected void init() {
         super.init();
         this.clearWidgets();
+        if (!localDataLoaded && Minecraft.getInstance().player != null) {
+            Minecraft.getInstance().player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(localData::copyFrom);
+            localDataLoaded = true;
+        }
 
         int panelLeft = width / 2 - 25;
         int topPos = 42;
@@ -57,38 +63,38 @@ public class EarsTailCustomizationScreen extends Screen {
         addRenderableWidget(new Button(panelLeft + 66, 16, 42, 20, Component.literal("🦊 Хвост"), b -> switchTab(2)));
         addRenderableWidget(new Button(panelLeft + 110, 16, 46, 20, Component.literal("👗 Фигура"), b -> switchTab(4)));
 // PROTOTYPE DISABLED:         addRenderableWidget(new Button(panelLeft + 158, 16, 50, 20, Component.literal("🎒 Мешочек"), b -> switchTab(5)));
-        addRenderableWidget(new Button(panelLeft + 210, 16, 40, 20, Component.literal("🎨 Цвет"), b -> switchTab(3)));
+        addRenderableWidget(new Button(panelLeft + 160, 16, 48, 20, Component.literal("🎨 Цвет"), b -> switchTab(3)));
 
         if (activeTab == 0) {
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 22, Component.literal("★ Огненные кисточки (Супер-объёмный!)"), b -> {
-                localData.applyFaradayPreset();
+                localData.applyEmberTuftPreset();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
             addRenderableWidget(new Button(panelLeft, topPos + 26, btnWidth, 20, Component.literal("🦊 Лисёнок / Котик"), b -> {
                 localData.applyFoxPreset();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
             addRenderableWidget(new Button(panelLeft, topPos + 48, btnWidth, 20, Component.literal("🐺 Серый Волк"), b -> {
                 localData.applyWolfPreset();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
             addRenderableWidget(new Button(panelLeft, topPos + 70, btnWidth, 20, Component.literal("🐰 Кролик"), b -> {
                 localData.applyBunnyPreset();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
             addRenderableWidget(new Button(panelLeft, topPos + 92, btnWidth, 20, Component.literal("✨ Девятихвостая Кицунэ"), b -> {
                 localData.applyKitsunePreset();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
-            addRenderableWidget(new Button(panelLeft, topPos + 114, btnWidth, 20, Component.literal("🐱 Феликс"), b -> {
-                localData.applyFelixPreset();
+            addRenderableWidget(new Button(panelLeft, topPos + 114, btnWidth, 20, Component.literal("🐱 Кот с бантом"), b -> {
+                localData.applyRibbonCatPreset();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
         } else if (activeTab == 1) {
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 20, Component.literal("✔ Ушки на голове: " + (localData.isShowEars() ? "ВКЛ" : "ВЫКЛ")), b -> {
@@ -114,7 +120,7 @@ public class EarsTailCustomizationScreen extends Screen {
             addRenderableWidget(new Button(panelLeft, topPos + 170, btnWidth, 18, Component.literal("🔄 Сбросить только настройки ушек"), b -> {
                 localData.resetEarsOnly();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
         } else if (activeTab == 2) {
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 18, Component.literal("✔ Хвост на спине: " + (localData.isShowTail() ? "ВКЛ" : "ВЫКЛ")), b -> {
@@ -162,7 +168,7 @@ public class EarsTailCustomizationScreen extends Screen {
             addRenderableWidget(new Button(panelLeft, topPos + 242, btnWidth, 18, Component.literal("🔄 Сбросить только настройки хвоста"), b -> {
                 localData.resetTailOnly();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
         } else if (activeTab == 3) {
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 20, Component.literal("💾 Скачать понятный 2-полосный шаблон"), b -> exportCustom2StripTemplateToDisk(b)));
@@ -180,7 +186,7 @@ public class EarsTailCustomizationScreen extends Screen {
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 20, Component.literal("Гендер: " + getGenderName(localData.getGender())), b -> {
                 localData.setGender((localData.getGender() + 1) % 4);
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
 
             if (localData.getGender() == 1 || localData.getGender() == 3) {
@@ -222,14 +228,14 @@ public class EarsTailCustomizationScreen extends Screen {
             addRenderableWidget(new Button(panelLeft, resetY, btnWidth, 18, Component.literal("🔄 Сбросить настройки фигуры"), b -> {
                 localData.resetBodyOnly();
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
         } else if (activeTab == 5) {
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 20, Component.literal("✔ Поясной мешочек спереди: " + (localData.isShowPouch() ? "ВКЛ" : "ВЫКЛ")), b -> {
                 localData.setShowPouch(!localData.isShowPouch());
                 b.setMessage(Component.literal("✔ Поясной мешочек спереди: " + (localData.isShowPouch() ? "ВКЛ" : "ВЫКЛ")));
                 applyLiveUpdate();
-                init();
+                requestWidgetRebuild();
             }));
 
             if (localData.isShowPouch()) {
@@ -244,14 +250,14 @@ public class EarsTailCustomizationScreen extends Screen {
                 addRenderableWidget(new Button(panelLeft, topPos + 152, btnWidth, 18, Component.literal("🔄 Сбросить только настройки мешочка"), b -> {
                     localData.resetPouchOnly();
                     applyLiveUpdate();
-                    init();
+                    requestWidgetRebuild();
                 }));
             }
 
             addRenderableWidget(new Button(panelLeft, topPos + (localData.isShowPouch() ? 174 : 26), btnWidth, 18, Component.literal("👗 Перейти к настройкам фигуры/тела ➡"), b -> switchTab(4)));
         }
 
-        addRenderableWidget(new Button(18, height - 28, width / 2 - 58, 20, Component.literal("🔄 Сбросить вид 3D-модели"), b -> {
+        addRenderableWidget(new Button(18, height - 28, (width - 52) / 3, 20, Component.literal("🔄 Сбросить вид 3D-модели"), b -> {
             this.playerPreviewRotation = -35.0f;
             this.previewPitch = 10.0f;
             this.previewRoll = 0.0f;
@@ -260,23 +266,18 @@ public class EarsTailCustomizationScreen extends Screen {
             this.previewOffsetY = 0.0f;
         }));
 
-        addRenderableWidget(new Button(width / 2 - 165, height - 28, 155, 20, Component.literal("🔄 Сбросить всё по умолчанию"), b -> {
-            localData.applyFaradayPreset();
+        addRenderableWidget(new Button(26 + (width - 52) / 3, height - 28, (width - 52) / 3, 20, Component.literal("🔄 Сбросить всё по умолчанию"), b -> {
+            localData.copyFrom(new PlayerEarsTailData());
             applyLiveUpdate();
-            init();
+            requestWidgetRebuild();
         }));
-        addRenderableWidget(new Button(width / 2 + 10, height - 28, 155, 20, Component.literal("✔ Сохранить и закрыть"), b -> {
+        addRenderableWidget(new Button(34 + 2 * ((width - 52) / 3), height - 28, (width - 52) / 3, 20, Component.literal("✔ Сохранить и закрыть"), b -> {
             saveAndSendToServer();
             onClose();
         }));
 
-        if (Minecraft.getInstance().player != null) {
-            Minecraft.getInstance().player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
-                localData.copyFrom(data);
-                if (canvasWidget != null && activeTab == 3) {
-                    canvasWidget.importFromBase64(localData.getCustomTextureBase64());
-                }
-            });
+        if (canvasWidget != null && activeTab == 3) {
+            canvasWidget.importFromBase64(localData.getCustomTextureBase64());
         }
     }
 
@@ -336,6 +337,19 @@ public class EarsTailCustomizationScreen extends Screen {
     private void switchTab(int tab) {
         if (this.activeTab != tab) {
             this.activeTab = tab;
+            requestWidgetRebuild();
+        }
+    }
+
+    private void requestWidgetRebuild() {
+        this.widgetRebuildRequested = true;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (widgetRebuildRequested) {
+            widgetRebuildRequested = false;
             this.init();
         }
     }
@@ -385,7 +399,7 @@ public class EarsTailCustomizationScreen extends Screen {
             g.setColor(new java.awt.Color(0xFFCCCCCC));
             g.fillRect(32, 16, 16, 16);
             g.setColor(new java.awt.Color(0xFFF5F5FF));
-            g.fillRect(48, 16, 16, 16); // Бантики Феликса и внутренний мех кролика
+            g.fillRect(48, 16, 16, 16); // Бантики ленточного пресета и внутренний мех кролика
 
             // 3. ЗОНА ХВОСТА (Основная шерсть Y = 32..47, Кончик Y = 48..63):
             g.setColor(new java.awt.Color(0xFF262220));
