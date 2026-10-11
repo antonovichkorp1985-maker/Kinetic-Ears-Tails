@@ -194,10 +194,10 @@ public class TailPhysicsEngine {
             // глубокая крадучись (ползание, Pose.SWIMMING на земле) — кошачий stalking:
             boolean swimming = player.isInWaterOrBubble();
             boolean crawling = player.getPose() == Pose.SWIMMING && !swimming;
-            boolean airborne = !player.isOnGround() && !swimming;
+            boolean airborne = !player.onGround() && !swimming;
             boolean sprinting = (player.isSprinting() && hSpeed > 0.15D) || hSpeed > 0.27D;
             boolean walking = hSpeed > 0.045D;
-            boolean raining = player.level.isRainingAt(player.blockPosition());
+            boolean raining = player.level().isRainingAt(player.blockPosition());
 
             // Длинному хвосту требуется больший поддерживающий момент: пять длинных
             // пользовательских секций не должны вести себя как та же мышца на коротком хвосте.
@@ -336,11 +336,11 @@ public class TailPhysicsEngine {
                 inst.chain.iterations = 11;
 
                 if (data.isAnimate()) {
-                    Vec3 gravity = new Vec3(0, player.isFallFlying() ? -0.050D : (player.isOnGround() ? -0.070D : -0.060D), 0);
-                    double baseStiffness = player.isOnGround() ? 0.45D : 0.36D;
+                    Vec3 gravity = new Vec3(0, player.isFallFlying() ? -0.050D : (player.onGround() ? -0.070D : -0.060D), 0);
+                    double baseStiffness = player.onGround() ? 0.45D : 0.36D;
                     // ★ 1.3.0: обвивание вокруг ног — только в реалистичном режиме:
                     double sitAmount = (physicsMode == PhysicsChain.MODE_REALISTIC) ? state.sitBlend : 0.0D;
-                    inst.chain.simulateTailRope(player.level, player, root, rootVelocity, gravity, baseDir, baseStiffness,
+                    inst.chain.simulateTailRope(player.level(), player, root, rootVelocity, gravity, baseDir, baseStiffness,
                             data.getTailWagAxis(), data.getTailWagAmplitude(), data.getTailWagSpeed(), t, sitAmount);
                 } else {
                     inst.chain.reset(root, baseDir, activePhysicalSegments, segmentLength, baseRadius);
@@ -445,7 +445,7 @@ public class TailPhysicsEngine {
         double headCenterY = playerPos.y + (player.isCrouching() ? 1.45D : 1.62D);
         double topOfHeadY = playerPos.y + (player.isCrouching() ? 1.48D : 1.80D);
 
-        Level level = player.level;
+        Level level = player.level();
         int leftStage = 0;
         int rightStage = 0;
 
@@ -531,7 +531,7 @@ public class TailPhysicsEngine {
             }
         }
 
-        float gravityTilt = player.isOnGround() ? 3.0f : 5.0f;
+        float gravityTilt = player.onGround() ? 3.0f : 5.0f;
         float baseTargetPitch = gravityTilt - (float) (horizontalSpeed * 22.0D) + (float) (vy * 18.0D);
         float baseTargetRoll = -deltaHeadYaw * 0.45f;
 
@@ -644,7 +644,7 @@ public class TailPhysicsEngine {
     }
 
     private void simulateBodyCollisions(PlayerPhysicsData state, AbstractClientPlayer player, Vec3 playerPos, PlayerEarsTailData data) {
-        Level level = player.level;
+        Level level = player.level();
         if (level == null) return;
 
         double cos = Math.cos(Math.toRadians(player.yBodyRot));

@@ -43,13 +43,13 @@ public class ProceduralTailRenderer {
         poseStack.translate(0.0D, 1.501D, 0.0D);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         float bodyRot = Mth.rotLerp(partialTick, player.yBodyRotO, player.yBodyRot);
-        poseStack.mulPose(com.mojang.math.Vector3f.YP.rotationDegrees(-(180.0F - bodyRot)));
+        poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-(180.0F - bodyRot)));
 
         poseStack.translate(-px, -py, -pz);
 
         if (IS_IN_GUI_PREVIEW) {
             poseStack.translate(px, py, pz);
-            poseStack.mulPose(com.mojang.math.Vector3f.YP.rotationDegrees(GUI_PREVIEW_REAL_YAW));
+            poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(GUI_PREVIEW_REAL_YAW));
             poseStack.translate(-px, -py, -pz);
         }
 
