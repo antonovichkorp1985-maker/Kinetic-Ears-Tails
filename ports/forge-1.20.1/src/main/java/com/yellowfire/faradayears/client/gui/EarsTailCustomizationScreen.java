@@ -554,7 +554,7 @@ public class EarsTailCustomizationScreen extends Screen {
         pLivingEntity.yHeadRotO = 0.0F;
 
         net.minecraft.client.renderer.entity.EntityRenderDispatcher entityrenderdispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        qPitch.conj();
+        qPitch.conjugate();
         entityrenderdispatcher.overrideCameraOrientation(qPitch);
         entityrenderdispatcher.setRenderShadow(false);
         ProceduralTailRenderer.IS_IN_GUI_PREVIEW = true;
