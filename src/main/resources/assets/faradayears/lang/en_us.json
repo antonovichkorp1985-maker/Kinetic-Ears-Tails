@@ -126,8 +126,8 @@
   "gui.faradayears.canvas.zone_sub.3": "bottom = very tip",
   "gui.faradayears.canvas.col.0": "Tuft",
   "gui.faradayears.canvas.col.1": "Fox",
-  "gui.faradayears.canvas.col.2": "Wlf",
-  "gui.faradayears.canvas.col.3": "Bny",
+  "gui.faradayears.canvas.col.2": "Wolf",
+  "gui.faradayears.canvas.col.3": "Bunny",
   "gui.faradayears.color.picker": "Color picker",
   "gui.faradayears.canvas.uv.around": "Around tail →"
 }
