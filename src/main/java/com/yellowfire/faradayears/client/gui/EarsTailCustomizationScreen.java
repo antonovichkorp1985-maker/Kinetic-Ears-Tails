@@ -1,0 +1,612 @@
+package com.yellowfire.faradayears.client.gui;
+
+import com.yellowfire.faradayears.capability.PlayerEarsTailData;
+import com.yellowfire.faradayears.util.Texts;
+import com.yellowfire.faradayears.capability.PlayerEarsTailProvider;
+import com.yellowfire.faradayears.client.model.FaradayEarsModel;
+import com.yellowfire.faradayears.client.render.ProceduralTailRenderer;
+import com.yellowfire.faradayears.physics.TailPhysicsEngine;
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.util.Mth;
+import org.lwjgl.glfw.GLFW;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.File;
+
+/**
+ * Customization Screen (`v29-blender-orbit-camera`).
+ * Features a clean Orbit Camera inside the 3D preview box:
+ * - `ЛКМ (Left Click Drag)`: Smooth Pitch & Yaw rotation (`1:1 with mouse`).
+ * - `ПКМ (Right Click Drag)` / `Scroll Wheel`: Roll tilt & Zoom (`15.0 to 150.0`).
+ * - `СКМ (Middle Click)` / `Shift + ЛКМ`: Pan character position (`offsetX, offsetY`).
+ */
+public class EarsTailCustomizationScreen extends Screen {
+    private static final class CompatButton extends Button {
+        private CompatButton(int x, int y, int width, int height, Component message, OnPress onPress) {
+            super(x, y, width, height, message, onPress, DEFAULT_NARRATION);
+        }
+    }
+    private final PlayerEarsTailData localData = new PlayerEarsTailData();
+    private int activeTab = 0; // 0 = Пресеты, 1 = Ушки, 2 = Хвост, 3 = Текстура
+
+    private TextureCanvasWidget canvasWidget;
+    private boolean localDataLoaded = false;
+    private boolean widgetRebuildRequested = false;
+    private float playerPreviewRotation = -35.0f; // Yaw
+    private float previewPitch = 10.0f;           // Pitch
+    private float previewRoll = 0.0f;             // Roll
+    private float previewScale = 56.0f;           // Zoom
+    private float previewOffsetX = 0.0f;          // Screen X offset
+    private float previewOffsetY = 0.0f;          // Screen Y offset
+
+    public EarsTailCustomizationScreen() {
+        super(Texts.tc("key.categories.faradayears"));
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        this.clearWidgets();
+        if (!localDataLoaded && Minecraft.getInstance().player != null) {
+            Minecraft.getInstance().player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(localData::copyFrom);
+            localDataLoaded = true;
+        }
+
+        int panelLeft = width / 2 - 25;
+        int topPos = 42;
+        int btnWidth = 195;
+
+        addRenderableWidget(new CompatButton(panelLeft - 18, 16, 42, 20, Texts.tc("gui.faradayears.tab.presets"), b -> switchTab(0)));
+        addRenderableWidget(new CompatButton(panelLeft + 26, 16, 38, 20, Texts.tc("gui.faradayears.tab.ears"), b -> switchTab(1)));
+        addRenderableWidget(new CompatButton(panelLeft + 66, 16, 42, 20, Texts.tc("gui.faradayears.tab.tail"), b -> switchTab(2)));
+        addRenderableWidget(new CompatButton(panelLeft + 110, 16, 46, 20, Texts.tc("gui.faradayears.tab.body"), b -> switchTab(4)));
+// PROTOTYPE DISABLED:         addRenderableWidget(new CompatButton(panelLeft + 158, 16, 50, 20, Texts.tc("gui.faradayears.tab.pouch"), b -> switchTab(5)));
+        addRenderableWidget(new CompatButton(panelLeft + 160, 16, 48, 20, Texts.tc("gui.faradayears.tab.texture"), b -> switchTab(3)));
+
+        if (activeTab == 0) {
+            addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 22, Texts.tc("gui.faradayears.preset.faraday"), b -> {
+                localData.applyEmberTuftPreset();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 26, btnWidth, 20, Texts.tc("gui.faradayears.preset.fox"), b -> {
+                localData.applyFoxPreset();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 48, btnWidth, 20, Texts.tc("gui.faradayears.preset.wolf"), b -> {
+                localData.applyWolfPreset();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 70, btnWidth, 20, Texts.tc("gui.faradayears.preset.bunny"), b -> {
+                localData.applyBunnyPreset();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 92, btnWidth, 20, Texts.tc("gui.faradayears.preset.kitsune"), b -> {
+                localData.applyKitsunePreset();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 114, btnWidth, 20, Texts.tc("gui.faradayears.preset.ribbon_cat"), b -> {
+                localData.applyRibbonCatPreset();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+        } else if (activeTab == 1) {
+            addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.ears.show", (localData.isShowEars() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
+                localData.setShowEars(!localData.isShowEars());
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.ears.show", (localData.isShowEars() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))));
+                applyLiveUpdate();
+            }));
+
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 22, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.ears.shape", getEarShapeName(localData.getEarShape()))), b -> {
+                localData.setEarShape((localData.getEarShape() + 1) % 4);
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.ears.shape", getEarShapeName(localData.getEarShape()))));
+                applyLiveUpdate();
+            }));
+
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 46, btnWidth, 18, Texts.tr("gui.faradayears.extra.ear.span_z"), -45.0f, 45.0f, localData.getEarRotZ(), val -> { localData.setEarRotZ(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 66, btnWidth, 18, Texts.tr("gui.faradayears.extra.ear.tilt_x"), -45.0f, 45.0f, localData.getEarRotX(), val -> { localData.setEarRotX(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 86, btnWidth, 18, Texts.tr("gui.faradayears.extra.ear.rotate_y"), -45.0f, 45.0f, localData.getEarRotY(), val -> { localData.setEarRotY(val); applyLiveUpdate(); }));
+
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 108, btnWidth, 18, Texts.tr("gui.faradayears.extra.ear.size_x"), 0.5f, 2.0f, localData.getEarScaleX(), val -> { localData.setEarScaleX(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 128, btnWidth, 18, Texts.tr("gui.faradayears.extra.ear.size_y"), 0.5f, 2.0f, localData.getEarScaleY(), val -> { localData.setEarScaleY(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 148, btnWidth, 18, Texts.tr("gui.faradayears.extra.ear.size_z"), 0.5f, 2.0f, localData.getEarScaleZ(), val -> { localData.setEarScaleZ(val); applyLiveUpdate(); }));
+
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 170, btnWidth, 18, Texts.tc("gui.faradayears.ears.reset"), b -> {
+                localData.resetEarsOnly();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+        } else if (activeTab == 2) {
+            addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.tail.show", (localData.isShowTail() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
+                localData.setShowTail(!localData.isShowTail());
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.tail.show", (localData.isShowTail() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))));
+                applyLiveUpdate();
+            }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 20, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.tail.count", getTailCountName(localData.getTailCount()))), b -> {
+                int[] counts = {10, 1, 2, 3, 5, 7, 9};
+                int nextIdx = 0;
+                for (int i = 0; i < counts.length; i++) if (localData.getTailCount() == counts[i]) nextIdx = (i + 1) % counts.length;
+                localData.setTailCount(counts[nextIdx]);
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.tail.count", getTailCountName(localData.getTailCount()))));
+                applyLiveUpdate();
+            }));
+
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 40, btnWidth, 18,
+                    Component.literal(Texts.tr("gui.faradayears.extra.physics.label", (localData.getTailPhysicsMode() == 1 ? Texts.tr("gui.faradayears.extra.physics.realistic") : Texts.tr("gui.faradayears.extra.physics.classic")))), b -> {
+                localData.setTailPhysicsMode(localData.getTailPhysicsMode() == 1 ? 0 : 1);
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.extra.physics.label", (localData.getTailPhysicsMode() == 1 ? Texts.tr("gui.faradayears.extra.physics.realistic") : Texts.tr("gui.faradayears.extra.physics.classic")))));
+                applyLiveUpdate();
+            }));
+
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 60, btnWidth, 18, Texts.tr("gui.faradayears.extra.tail.fan_y"), 20.0f, 160.0f, localData.getTailFanSpread(), val -> { localData.setTailFanSpread(val); applyLiveUpdate(); }));
+
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 80, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.extra.tail.segments", localData.getTailSegments() + " (" + getSegmentsDesc(localData.getTailSegments()) + ")")), b -> {
+                localData.setTailSegments(localData.getTailSegments() % 6 + 1);
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.extra.tail.segments", localData.getTailSegments() + " (" + getSegmentsDesc(localData.getTailSegments()) + ")")));
+                applyLiveUpdate();
+            }));
+
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 100, btnWidth, 18, Texts.tr("gui.faradayears.extra.tail.segment_len"), 3.0f, 10.0f, localData.getTailSegmentLength(), val -> { localData.setTailSegmentLength(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 120, btnWidth, 18, Texts.tr("gui.faradayears.extra.tail.taper"), 0.35f, 1.45f, localData.getTailTaper(), val -> { localData.setTailTaper(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 140, btnWidth, 18, Texts.tr("gui.faradayears.extra.body.width_x"), 0.5f, 2.5f, localData.getTailScaleX(), val -> { localData.setTailScaleX(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 160, btnWidth, 18, Texts.tr("gui.faradayears.extra.tail.lift_z_y"), -16.0f, 16.0f, localData.getTailRotX(), val -> { localData.setTailRotX(val); applyLiveUpdate(); }));
+
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 180, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.extra.swing.axis", getWagAxisName(localData.getTailWagAxis()))), b -> {
+                localData.setTailWagAxis((localData.getTailWagAxis() + 1) % 4);
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.extra.swing.axis", getWagAxisName(localData.getTailWagAxis()))));
+                applyLiveUpdate();
+            }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 200, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.amplitude"), 0.0f, 45.0f, localData.getTailWagAmplitude(), val -> { localData.setTailWagAmplitude(val); applyLiveUpdate(); }));
+            addRenderableWidget(new CustomSlider(panelLeft, topPos + 220, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.speed"), 0.5f, 5.0f, localData.getTailWagSpeed(), val -> { localData.setTailWagSpeed(val); applyLiveUpdate(); }));
+
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 242, btnWidth, 18, Texts.tc("gui.faradayears.tail.reset"), b -> {
+                localData.resetTailOnly();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+        } else if (activeTab == 3) {
+            addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 20, Texts.tc("gui.faradayears.extra.btn.download_template"), b -> exportCustom2StripTemplateToDisk(b)));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 22, btnWidth, 20, Texts.tc("gui.faradayears.texture.load"), b -> loadCustomTextureFromDisk(b)));
+
+            canvasWidget = new TextureCanvasWidget(panelLeft, topPos + 46, 100, 100);
+            addRenderableWidget(canvasWidget);
+
+            addRenderableWidget(new CompatButton(panelLeft + 106, topPos + 46, 88, 18, Texts.tc("gui.faradayears.color.dark"), b -> canvasWidget.setCurrentColor(0x262220)));
+            addRenderableWidget(new CompatButton(panelLeft + 106, topPos + 66, 88, 18, Texts.tc("gui.faradayears.color.orange"), b -> canvasWidget.setCurrentColor(0xEE8C1E)));
+            addRenderableWidget(new CompatButton(panelLeft + 106, topPos + 86, 88, 18, Texts.tc("gui.faradayears.color.gold"), b -> canvasWidget.setCurrentColor(0xF1C40F)));
+            addRenderableWidget(new CompatButton(panelLeft + 106, topPos + 106, 88, 18, Texts.tc("gui.faradayears.color.red"), b -> canvasWidget.setCurrentColor(0xC44D14)));
+            addRenderableWidget(new CompatButton(panelLeft + 106, topPos + 126, 88, 18, Texts.tc("gui.faradayears.color.white"), b -> canvasWidget.setCurrentColor(0xFFFFFF)));
+        } else if (activeTab == 4) {
+            addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.body.gender", getGenderName(localData.getGender()))), b -> {
+                localData.setGender((localData.getGender() + 1) % 4);
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+
+            if (localData.getGender() == 1 || localData.getGender() == 3) {
+                addRenderableWidget(new CompatButton(panelLeft, topPos + 22, btnWidth / 2 - 2, 18, Component.literal(Texts.tr("gui.faradayears.body.chest", (localData.isShowChest() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
+                    localData.setShowChest(!localData.isShowChest());
+                    b.setMessage(Component.literal(Texts.tr("gui.faradayears.body.chest", (localData.isShowChest() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))));
+                    applyLiveUpdate();
+                }));
+                addRenderableWidget(new CompatButton(panelLeft + btnWidth / 2 + 2, topPos + 22, btnWidth / 2 - 2, 18, Component.literal(Texts.tr("gui.faradayears.body.hips", (localData.isShowHips() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
+                    localData.setShowHips(!localData.isShowHips());
+                    b.setMessage(Component.literal(Texts.tr("gui.faradayears.body.hips", (localData.isShowHips() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))));
+                    applyLiveUpdate();
+                }));
+
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 44, btnWidth, 18, Texts.tr("gui.faradayears.extra.chest.size"), 0.5f, 2.0f, localData.getChestScaleZ(), val -> { localData.setChestScaleZ(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 64, btnWidth, 18, Texts.tr("gui.faradayears.extra.chest.width_x"), 0.5f, 2.0f, localData.getChestScaleX(), val -> { localData.setChestScaleX(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 84, btnWidth, 18, Texts.tr("gui.faradayears.extra.chest.height_y"), -4.0f, 4.0f, localData.getChestOffsetY(), val -> { localData.setChestOffsetY(val); applyLiveUpdate(); }));
+
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 104, btnWidth, 18, Texts.tr("gui.faradayears.extra.hips.size"), 0.5f, 2.0f, localData.getHipsScaleZ(), val -> { localData.setHipsScaleZ(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 124, btnWidth, 18, Texts.tr("gui.faradayears.extra.hips.width_x"), 0.5f, 2.0f, localData.getHipsScaleX(), val -> { localData.setHipsScaleX(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 144, btnWidth, 18, Texts.tr("gui.faradayears.extra.physics.jiggle"), 0.0f, 2.0f, localData.getBodyJiggleStrength(), val -> { localData.setBodyJiggleStrength(val); applyLiveUpdate(); }));
+            }
+
+            if (localData.getGender() == 2 || localData.getGender() == 3) {
+                int startY = (localData.getGender() == 3) ? topPos + 164 : topPos + 22;
+                addRenderableWidget(new CompatButton(panelLeft, startY, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.body.shoulders", (localData.isShowShoulders() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
+                    localData.setShowShoulders(!localData.isShowShoulders());
+                    b.setMessage(Component.literal(Texts.tr("gui.faradayears.body.shoulders", (localData.isShowShoulders() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))));
+                    applyLiveUpdate();
+                }));
+                addRenderableWidget(new CustomSlider(panelLeft, startY + 20, btnWidth, 18, Texts.tr("gui.faradayears.extra.body.shoulder_width_x"), 0.8f, 1.8f, localData.getShouldersScaleX(), val -> { localData.setShouldersScaleX(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, startY + 40, btnWidth, 18, Texts.tr("gui.faradayears.extra.torso.depth_z"), 0.8f, 1.8f, localData.getShouldersScaleZ(), val -> { localData.setShouldersScaleZ(val); applyLiveUpdate(); }));
+            }
+
+            int jumpY = (localData.getGender() == 3) ? topPos + 226 : (localData.getGender() == 2 ? topPos + 84 : (localData.getGender() == 1 ? topPos + 166 : topPos + 24));
+            addRenderableWidget(new CompatButton(panelLeft, jumpY, btnWidth, 18, Texts.tc("gui.faradayears.body.goto_pouch"), b -> switchTab(5)));
+
+            int resetY = jumpY + 22;
+            addRenderableWidget(new CompatButton(panelLeft, resetY, btnWidth, 18, Texts.tc("gui.faradayears.body.reset"), b -> {
+                localData.resetBodyOnly();
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+        } else if (activeTab == 5) {
+            addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.pouch.show", (localData.isShowPouch() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
+                localData.setShowPouch(!localData.isShowPouch());
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.pouch.show", (localData.isShowPouch() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))));
+                applyLiveUpdate();
+                requestWidgetRebuild();
+            }));
+
+            if (localData.isShowPouch()) {
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 24, btnWidth, 18, Texts.tr("gui.faradayears.extra.pouch.shift_x"), -5.0f, 5.0f, localData.getPouchOffsetX(), val -> { localData.setPouchOffsetX(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 44, btnWidth, 18, Texts.tr("gui.faradayears.extra.pouch.shift_y"), -6.0f, 6.0f, localData.getPouchOffsetY(), val -> { localData.setPouchOffsetY(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 64, btnWidth, 18, Texts.tr("gui.faradayears.extra.pouch.shift_z"), -4.0f, 4.0f, localData.getPouchOffsetZ(), val -> { localData.setPouchOffsetZ(val); applyLiveUpdate(); }));
+
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 88, btnWidth, 18, Texts.tr("gui.faradayears.extra.pouch.width_x"), 0.10f, 0.50f, localData.getPouchScaleX(), val -> { localData.setPouchScaleX(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 108, btnWidth, 18, Texts.tr("gui.faradayears.extra.pouch.height_y"), 0.10f, 0.50f, localData.getPouchScaleY(), val -> { localData.setPouchScaleY(val); applyLiveUpdate(); }));
+                addRenderableWidget(new CustomSlider(panelLeft, topPos + 128, btnWidth, 18, Texts.tr("gui.faradayears.extra.pouch.depth_z"), 0.10f, 0.50f, localData.getPouchScaleZ(), val -> { localData.setPouchScaleZ(val); applyLiveUpdate(); }));
+
+                addRenderableWidget(new CompatButton(panelLeft, topPos + 152, btnWidth, 18, Texts.tc("gui.faradayears.pouch.reset"), b -> {
+                    localData.resetPouchOnly();
+                    applyLiveUpdate();
+                    requestWidgetRebuild();
+                }));
+            }
+
+            addRenderableWidget(new CompatButton(panelLeft, topPos + (localData.isShowPouch() ? 174 : 26), btnWidth, 18, Texts.tc("gui.faradayears.pouch.goto_body"), b -> switchTab(4)));
+        }
+
+        addRenderableWidget(new CompatButton(18, height - 28, (width - 52) / 3, 20, Texts.tc("gui.faradayears.view.reset"), b -> {
+            this.playerPreviewRotation = -35.0f;
+            this.previewPitch = 10.0f;
+            this.previewRoll = 0.0f;
+            this.previewScale = 56.0f;
+            this.previewOffsetX = 0.0f;
+            this.previewOffsetY = 0.0f;
+        }));
+
+        addRenderableWidget(new CompatButton(26 + (width - 52) / 3, height - 28, (width - 52) / 3, 20, Texts.tc("gui.faradayears.reset_all"), b -> {
+            localData.copyFrom(new PlayerEarsTailData());
+            applyLiveUpdate();
+            requestWidgetRebuild();
+        }));
+        addRenderableWidget(new CompatButton(34 + 2 * ((width - 52) / 3), height - 28, (width - 52) / 3, 20, Texts.tc("gui.faradayears.save_close"), b -> {
+            saveAndSendToServer();
+            onClose();
+        }));
+
+        if (canvasWidget != null && activeTab == 3) {
+            canvasWidget.importFromBase64(localData.getCustomTextureBase64());
+        }
+    }
+
+    private String getWagAxisName(int axis) {
+        return switch (axis) {
+            case 0 -> Texts.tr("gui.faradayears.wag.0");
+            case 1 -> Texts.tr("gui.faradayears.wag.1");
+            case 2 -> Texts.tr("gui.faradayears.wag.2");
+            case 3 -> Texts.tr("gui.faradayears.wag.3");
+            default -> Texts.tr("gui.faradayears.extra.axis.horizontal");
+        };
+    }
+
+    private String getEarShapeName(int shape) {
+        return switch (shape) {
+            case 1 -> Texts.tr("gui.faradayears.ear_shape.1");
+            case 2 -> Texts.tr("gui.faradayears.ear_shape.2");
+            case 3 -> Texts.tr("gui.faradayears.ear_shape.3");
+            default -> Texts.tr("gui.faradayears.extra.preset.fire_tufts_fluffy");
+        };
+    }
+
+    private String getTailCountName(int count) {
+        return switch (count) {
+            case 10 -> Texts.tr("gui.faradayears.tail_count.10");
+            case 1 -> Texts.tr("gui.faradayears.tail_count.1");
+            case 2 -> Texts.tr("gui.faradayears.tail_count.2");
+            case 3 -> Texts.tr("gui.faradayears.tail_count.3");
+            case 5 -> Texts.tr("gui.faradayears.tail_count.5");
+            case 7 -> Texts.tr("gui.faradayears.tail_count.7");
+            case 9 -> Texts.tr("gui.faradayears.tail_count.9");
+            default -> Texts.tr("gui.faradayears.extra.tails.count", count);
+        };
+    }
+
+    private String getSegmentsDesc(int segs) {
+        return switch (segs) {
+            case 1 -> Texts.tr("gui.faradayears.segments.1");
+            case 2 -> Texts.tr("gui.faradayears.segments.2");
+            case 3 -> Texts.tr("gui.faradayears.extra.preset.fire_tufts_pushy");
+            case 4 -> Texts.tr("gui.faradayears.segments.4");
+            case 5 -> Texts.tr("gui.faradayears.segments.5");
+            case 6 -> Texts.tr("gui.faradayears.segments.6");
+            default -> Texts.tr("gui.faradayears.extra.preset.fire_tufts");
+        };
+    }
+
+    private String getGenderName(int gender) {
+        return switch (gender) {
+            case 1 -> Texts.tr("gui.faradayears.gender.1");
+            case 2 -> Texts.tr("gui.faradayears.gender.2");
+            case 3 -> Texts.tr("gui.faradayears.gender.3");
+            default -> Texts.tr("gui.faradayears.gender.0");
+        };
+    }
+
+    private void switchTab(int tab) {
+        if (this.activeTab != tab) {
+            this.activeTab = tab;
+            requestWidgetRebuild();
+        }
+    }
+
+    private void requestWidgetRebuild() {
+        this.widgetRebuildRequested = true;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (widgetRebuildRequested) {
+            widgetRebuildRequested = false;
+            this.init();
+        }
+    }
+
+    private void applyLiveUpdate() {
+        if (Minecraft.getInstance().player != null) {
+            Minecraft.getInstance().player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
+                data.copyFrom(localData);
+            });
+        }
+    }
+
+    private void saveAndSendToServer() {
+        if (Minecraft.getInstance().player != null) {
+            if (canvasWidget != null && activeTab == 3) {
+                localData.setCustomTextureBase64(canvasWidget.exportToBase64());
+            }
+            Minecraft.getInstance().player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
+                data.copyFrom(localData);
+                net.minecraft.nbt.CompoundTag tag = data.saveNBTData();
+                com.yellowfire.faradayears.network.ModPacketHandler.CHANNEL.sendToServer(new com.yellowfire.faradayears.network.SyncEarsTailPacket(Minecraft.getInstance().player.getUUID(), tag));
+            });
+        }
+    }
+
+    private void exportCustom2StripTemplateToDisk(Button b) {
+        try {
+            File dir = new File(Minecraft.getInstance().gameDirectory, "kinetic_template.png");
+            BufferedImage img = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D g = img.createGraphics();
+
+            // 1. ЗОНА УШЕК (Внешний каркас ушей Y = 0..15):
+            g.setColor(new java.awt.Color(0xFF262220));
+            g.fillRect(0, 0, 64, 16);
+            g.setColor(new java.awt.Color(0xFFD84B16));
+            g.fillRect(16, 0, 16, 16);
+            g.setColor(new java.awt.Color(0xFF4A4D52));
+            g.fillRect(32, 0, 16, 16);
+            g.setColor(new java.awt.Color(0xFFE6E6E6));
+            g.fillRect(48, 0, 16, 16);
+
+            // 2. ЗОНА УШНОЙ РАКОВИНЫ И БАНТИКА (Внутренний мех Y = 16..31):
+            g.setColor(new java.awt.Color(0xFFEE8C1E));
+            g.fillRect(0, 16, 16, 16);
+            g.setColor(new java.awt.Color(0xFFFFFFFF));
+            g.fillRect(16, 16, 16, 16);
+            g.setColor(new java.awt.Color(0xFFCCCCCC));
+            g.fillRect(32, 16, 16, 16);
+            g.setColor(new java.awt.Color(0xFFF5F5FF));
+            g.fillRect(48, 16, 16, 16); // Бантики ленточного пресета и внутренний мех кролика
+
+            // 3. ЗОНА ХВОСТА (Основная шерсть Y = 32..47, Кончик Y = 48..63):
+            g.setColor(new java.awt.Color(0xFF262220));
+            g.fillRect(0, 32, 64, 16);
+            g.setColor(new java.awt.Color(0xFFC44D14));
+            g.fillRect(0, 48, 64, 16);
+
+            // 4. Отрасовка контрастной сетки и понятных подписей прямо на шаблоне:
+            g.setColor(java.awt.Color.BLACK);
+            g.drawRect(0, 0, 63, 15);
+            g.drawRect(0, 16, 63, 15);
+            g.drawRect(0, 32, 63, 15);
+            g.drawRect(0, 48, 63, 15);
+
+            g.setFont(new java.awt.Font("SansSerif", java.awt.Font.BOLD, 8));
+            g.drawString("EARS OUTER", 4, 11);
+            g.drawString("EARS INNER / TUFTS", 4, 27);
+            g.drawString("BOW", 50, 27);
+            g.setColor(java.awt.Color.WHITE);
+            g.drawString("TAIL BODY FUR (Y=32..47)", 6, 43);
+            g.drawString("TAIL TIP FUR (Y=48..63)", 6, 59);
+            g.dispose();
+
+            ImageIO.write(img, "PNG", dir);
+            b.setMessage(Texts.tc("gui.faradayears.texture.saved"));
+        } catch (Exception e) {
+            b.setMessage(Texts.tc("gui.faradayears.texture.save_error"));
+        }
+    }
+
+    private void loadCustomTextureFromDisk(Button b) {
+        try {
+            File file = new File(Minecraft.getInstance().gameDirectory, "kinetic_custom.png");
+            if (!file.exists()) {
+                b.setMessage(Texts.tc("gui.faradayears.texture.not_found"));
+                return;
+            }
+            try (java.io.FileInputStream fis = new java.io.FileInputStream(file)) {
+                com.mojang.blaze3d.platform.NativeImage img = com.mojang.blaze3d.platform.NativeImage.read(fis);
+                if (img != null && canvasWidget != null) {
+                    canvasWidget.importFromNativeImage(img);
+                    localData.setCustomTextureBase64(canvasWidget.exportToBase64());
+                    applyLiveUpdate();
+                    b.setMessage(Texts.tc("gui.faradayears.texture.loaded"));
+                }
+            }
+        } catch (Exception e) {
+            b.setMessage(Texts.tc("gui.faradayears.texture.read_error"));
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (mouseX < width / 2 - 35 && mouseY > 30 && mouseY < height - 35) {
+            if (button == 2 || (button == 0 && Screen.hasShiftDown())) { // СКМ или Shift+ЛКМ: сдвиг камеры по экрану
+                this.previewOffsetX += (float) dragX;
+                this.previewOffsetY += (float) dragY;
+                return true;
+            }
+            if (button == 0) { // ЛКМ: вращение по горизонтали (Yaw) и вертикали (Pitch)
+                this.playerPreviewRotation += (float) dragX * 1.5f;
+                this.previewPitch += (float) dragY * 1.5f;
+                this.previewPitch = Mth.clamp(this.previewPitch, -89.0f, 89.0f);
+                return true;
+            }
+            if (button == 1) { // ПКМ: наклон по оси Z (Roll) и зум (Zoom)
+                this.previewRoll += (float) dragX * 1.4f;
+                this.previewScale += (float) dragY * 1.2f;
+                this.previewScale = Mth.clamp(this.previewScale, 15.0f, 150.0f);
+                return true;
+            }
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (mouseX < width / 2 - 35 && mouseY > 30 && mouseY < height - 35) {
+            this.previewScale += (float) delta * 6.0f;
+            this.previewScale = Mth.clamp(this.previewScale, 15.0f, 150.0f);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        renderBackground(graphics);
+
+        graphics.fill( 15, 30, width / 2 - 35, height - 35, 0xBB161412);
+        graphics.drawCenteredString(font, Texts.tr("gui.faradayears.preview.help"), (width / 2 - 35) / 2 + 10, 35, 0xFFEE8C1E);
+
+        if (Minecraft.getInstance().player != null) {
+            int prevX = (width / 2 - 35) / 2 + 10;
+            int prevY = height / 2 + 45;
+            renderCustomEntityPreview(prevX, prevY, this.previewScale, this.playerPreviewRotation, this.previewPitch, this.previewRoll, this.previewOffsetX, this.previewOffsetY, Minecraft.getInstance().player);
+        }
+
+        graphics.drawString(font, Texts.tr("gui.faradayears.status.shape", getEarShapeName(localData.getEarShape())), 22, height - 64, 0xF5C037);
+        graphics.drawString(font, Texts.tr("gui.faradayears.tail.count", getTailCountName(localData.getTailCount())), 22, height - 52, 0xF5C037);
+
+        graphics.fill( width / 2 - 30, 35, width - 15, height - 35, 0xBB1E1A17);
+
+        if (activeTab == 3) {
+            int infoTop = 42 + 152;
+            graphics.drawString(font, Texts.tr("gui.faradayears.extra.uv.title"), width / 2 - 20, infoTop, 0xFFEE8C1E);
+            graphics.drawString(font, Texts.tr("gui.faradayears.extra.template.step1"), width / 2 - 20, infoTop + 12, 0xDDDDDD);
+            graphics.drawString(font, Texts.tr("gui.faradayears.extra.template.step2"), width / 2 - 20, infoTop + 22, 0xAAAAAA);
+            graphics.drawString(font, Texts.tr("gui.faradayears.extra.uv.line1"), width / 2 - 20, infoTop + 32, 0x37C0F5);
+            graphics.drawString(font, Texts.tr("gui.faradayears.extra.uv.line2"), width / 2 - 20, infoTop + 42, 0x2ECC71);
+            graphics.drawString(font, Texts.tr("gui.faradayears.extra.uv.line3"), width / 2 - 20, infoTop + 52, 0xF5C037);
+            graphics.drawString(font, Texts.tr("gui.faradayears.extra.template.step3"), width / 2 - 20, infoTop + 62, 0xDDDDDD);
+        }
+
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    public static void renderCustomEntityPreview(int pPosX, int pPosY, float pScale, float yawDeg, float pitchDeg, float rollDeg, float offsetX, float offsetY, LivingEntity pLivingEntity) {
+        PoseStack posestack = RenderSystem.getModelViewStack();
+        posestack.pushPose();
+        posestack.translate((double)pPosX + offsetX, (double)pPosY + offsetY, 1050.0D);
+        posestack.scale(1.0F, 1.0F, -1.0F);
+        RenderSystem.applyModelViewMatrix();
+        PoseStack posestack1 = new PoseStack();
+        posestack1.translate(0.0D, 0.0D, 1000.0D);
+        posestack1.scale(pScale, pScale, pScale);
+
+        org.joml.Quaternionf qRoll = com.mojang.math.Axis.ZP.rotationDegrees(180.0F + rollDeg);
+        org.joml.Quaternionf qPitch = com.mojang.math.Axis.XP.rotationDegrees(pitchDeg);
+        org.joml.Quaternionf qYaw = com.mojang.math.Axis.YP.rotationDegrees(yawDeg);
+
+        qRoll.mul(qPitch);
+        qRoll.mul(qYaw);
+        posestack1.mulPose(qRoll);
+
+        float f2 = pLivingEntity.yBodyRot;
+        float f3 = pLivingEntity.getYRot();
+        float f4 = pLivingEntity.getXRot();
+        float f5 = pLivingEntity.yHeadRotO;
+        float f6 = pLivingEntity.yHeadRot;
+
+        pLivingEntity.yBodyRot = 0.0F;
+        pLivingEntity.setYRot(0.0F);
+        pLivingEntity.setXRot(0.0F);
+        pLivingEntity.yHeadRot = 0.0F;
+        pLivingEntity.yHeadRotO = 0.0F;
+
+        net.minecraft.client.renderer.entity.EntityRenderDispatcher entityrenderdispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
+        qPitch.conjugate();
+        entityrenderdispatcher.overrideCameraOrientation(qPitch);
+        entityrenderdispatcher.setRenderShadow(false);
+        ProceduralTailRenderer.IS_IN_GUI_PREVIEW = true;
+        ProceduralTailRenderer.GUI_PREVIEW_REAL_YAW = f2;
+        net.minecraft.client.renderer.MultiBufferSource.BufferSource multibuffersource$buffersource = Minecraft.getInstance().renderBuffers().bufferSource();
+        RenderSystem.runAsFancy(() -> {
+            entityrenderdispatcher.render(pLivingEntity, 0.0D, 0.0D, 0.0D, 0.0F, 1.0F, posestack1, multibuffersource$buffersource, 15728880);
+        });
+        multibuffersource$buffersource.endBatch();
+        ProceduralTailRenderer.IS_IN_GUI_PREVIEW = false;
+        entityrenderdispatcher.setRenderShadow(true);
+
+        pLivingEntity.yBodyRot = f2;
+        pLivingEntity.setYRot(f3);
+        pLivingEntity.setXRot(f4);
+        pLivingEntity.yHeadRotO = f5;
+        pLivingEntity.yHeadRot = f6;
+        posestack.popPose();
+        RenderSystem.applyModelViewMatrix();
+        Lighting.setupFor3DItems();
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    public static class CustomSlider extends net.minecraft.client.gui.components.AbstractSliderButton {
+        private final String prefix;
+        private final float minVal;
+        private final float maxVal;
+        private final java.util.function.Consumer<Float> onChange;
+
+        public CustomSlider(int x, int y, int width, int height, String prefix, float minVal, float maxVal, float currentVal, java.util.function.Consumer<Float> onChange) {
+            super(x, y, width, height, Component.literal(prefix + String.format("%.2f", currentVal)), (Mth.clamp(currentVal, minVal, maxVal) - minVal) / (maxVal - minVal));
+            this.prefix = prefix;
+            this.minVal = minVal;
+            this.maxVal = maxVal;
+            this.onChange = onChange;
+        }
+
+        @Override
+        protected void updateMessage() {
+            float val = minVal + (float) value * (maxVal - minVal);
+            setMessage(Component.literal(prefix + String.format("%.2f", val)));
+        }
+
+        @Override
+        protected void applyValue() {
+            float val = minVal + (float) value * (maxVal - minVal);
+            onChange.accept(val);
+        }
+    }
+}
