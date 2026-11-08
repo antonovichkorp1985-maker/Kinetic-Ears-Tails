@@ -1,0 +1,85 @@
+
+[🇷🇺 Русская версия](README.md) · [📜 Changelog](CHANGELOG.md) · [🚀 Publishing guide](GITHUB_SETUP.md)
+
+
+> **License:** MIT — open source, free to use, modify and distribute.
+
+---
+
+## ✨ Features
+
+### 🐱 Ears
+* 5 anatomical ear shapes: ★ Ember Tuft, 🦊 Kitsune / 🐱 Cat, 🐺 Wolf, 🐰 Rabbit, 🐻 Bear.
+* True 3D volume: U-shaped shells with hollow cavity and fuzzy inner fur.
+* White bow loops with royal blue streamers (an original ribbon design).
+* Independent left/right ear physics with **async ceiling collision** (3 stages of flattening in low corridors).
+* Rotating 3D hitboxes (`F3+B`) — 6 separate AABBs that follow the head.
+
+### 🦊 Tail
+* Hybrid **Verlet + PBD** rope physics engine with constant gravity (`-0.070D` on ground / `-0.060D` in air) — no levitation, no sagging dips.
+* First segment exits the lower back strictly horizontally (90° out of the spine), flush against the skin; distal segments drape smoothly onto any terrain.
+* 1–6 user segments (GUI slider) over a high-resolution internal physical chain.
+* Up to **9 independent tails** (Kitsune mode), each with its own `F3+B` hitbox chain.
+* Live synchronized wagging as a traveling wave.
+
+### 👗 Body & physics
+* 4 figure modes: **0 Neutral, 1 ♀ Female, 2 ♂ Athletic male, 3 ⚧ Combined**.
+* Independent physics for **each half** of the chest (`chestLeft/chestRight`) and hips (`hipsLeft/hipsRight`) — 4 separate inertial bodies with their own spring-damper state, frequencies (`tick*1.15` vs `tick*0.72`) and counter-phase turn inertia.
+* Reduced vertical inertia (bouncy but not floaty), deep horizontal/depth oscillations.
+
+### 🎨 GUI
+* **Orbit camera 3D preview:** LMB-drag rotate, RMB/scroll zoom, MMB/Shift+LMB pan.
+* Presets: Ember Tuft, Ribbon Cat, Fox/Cat, Wolf and Rabbit.
+* Pixel-art texture painting right inside the GUI.
+* Network sync — other players see your ears/tail/body (multiplayer!).
+
+---
+
+## 🖥️ Supported versions
+* Minecraft **1.19.2** — Forge 43.3.x, Java 17
+* Minecraft **1.20.1** — Forge 47.4.x, Java 17
+* Minecraft **1.21.1** — NeoForge 21.1.x, Java 21
+
+Choose the JAR matching both the Minecraft version and loader.
+
+## 📥 Installation
+1. Install the matching Forge or NeoForge version listed above.
+2. Copy the matching `KineticEarsTails-<minecraft>-2.1.1.jar` into your `.minecraft/mods/` folder.
+3. Launch, press **V** (or **G**) in-game to open the customization GUI.
+
+## 🛠️ Building from source
+Windows:
+```powershell
+.\gradlew.bat build
+```
+Linux/macOS:
+```bash
+chmod +x gradlew
+./gradlew build
+```
+The built jar appears in `build/libs/`.
+
+## 🧩 Project structure
+```
+src/main/java/com/kinetic/earstails/
+├── KineticEarsTails.java            # Mod entry point (FML events)
+├── capability/                    # PlayerEarsTailData — persistent player settings (NBT)
+├── client/
+│   ├── ClientEvents.java          # Keybinds, tick hooks, network
+│   ├── gui/                       # EarsTailCustomizationScreen, TextureCanvasWidget
+│   ├── model/                     # KineticEarsTailsel, KineticTailModel, KineticBodyModel
+│   └── render/                    # EarsAndTailLayer, ProceduralTailRenderer
+├── network/                       # ModPacketHandler, SyncEarsTailPacket
+└── physics/
+    ├── TailPhysicsEngine.java     # Verlet+PBD rope, body jiggle, world collisions
+    └── core/                      # PhysicsChain, PhysicsParticle, PhysicsWorldCollider
+```
+
+## 🤝 Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 🔒 Security
+See [SECURITY.md](SECURITY.md).
+
+## 📄 License
+MIT — see [LICENSE](LICENSE).
