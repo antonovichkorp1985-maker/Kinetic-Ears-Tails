@@ -1,5 +1,6 @@
 package com.yellowfire.faradayears.physics;
 
+import com.yellowfire.faradayears.client.WindBridge;
 import com.yellowfire.faradayears.capability.PlayerEarsTailProvider;
 import com.yellowfire.faradayears.capability.PlayerEarsTailData;
 import com.yellowfire.faradayears.client.render.ProceduralTailRenderer;
@@ -337,6 +338,7 @@ public class TailPhysicsEngine {
 
                 if (data.isAnimate()) {
                     Vec3 gravity = new Vec3(0, player.isFallFlying() ? -0.050D : (player.isOnGround() ? -0.070D : -0.060D), 0);
+                    gravity = gravity.add(WindBridge.getWind(player.position(), player.level()));
                     double baseStiffness = player.isOnGround() ? 0.45D : 0.36D;
                     // ★ 1.3.0: обвивание вокруг ног — только в реалистичном режиме:
                     double sitAmount = (physicsMode == PhysicsChain.MODE_REALISTIC) ? state.sitBlend : 0.0D;
