@@ -4,7 +4,7 @@
 
 Независимый косметический мод с настраиваемыми 3D-ушами, физическими хвостами и редактором текстур для **Minecraft 1.21.1 (NeoForge 21.1.x, Java 21)**!
 
-> Версия для Minecraft 1.19.2 (Forge) сохранена в ветке [`1.19.2-legacy`](../../tree/1.19.2-legacy).
+> Другие версии: **1.20.1 (Forge 47.x)** — ветка `1.20.1-forge`, **1.19.2 (Forge 43.4.0+)** — ветка `main`.
 
 ---
 
@@ -28,7 +28,7 @@
 
 1. Установи **Minecraft 1.21.1**
 2. Установи **NeoForge 21.1.x** (https://neoforged.net)
-3. Скачай `KineticEarsTails-1.21.1-2.1.0.jar`
+3. Скачай `KineticEarsTails-1.21.1-2.1.3.jar`
 4. Положи jar в папку `.minecraft/mods/`
 5. Запусти профиль NeoForge, нажми **V** в игре
 
@@ -44,17 +44,17 @@
 ./gradlew build
 ```
 
-Готовый jar появится в `build/libs/KineticEarsTails-1.21.1-2.1.0.jar`.
+Готовый jar появится в `build/libs/KineticEarsTails-1.21.1-2.1.3.jar`.
 
 ## 🧱 Технологии
 
-| | 1.19.2 (старая) | 1.21.1 (эта) |
+| | 1.19.2 / 1.20.1 (Forge) | 1.21.1 (эта ветка) |
 |---|---|---|
-| Загрузчик | Forge 43.x | **NeoForge 21.1.x** |
+| Загрузчик | Forge 43.x / 47.x | **NeoForge 21.1.x** |
 | Java | 17 | **21** |
 | Сеть | SimpleChannel | **CustomPacketPayload / StreamCodec** |
 | Данные игрока | Capabilities | **Data Attachments (copyOnDeath)** |
-| GUI | PoseStack | **GuiGraphics** |
+| GUI | PoseStack (1.19.2) / GuiGraphics (1.20.1) | **GuiGraphics** |
 | Сборка | ForgeGradle | **ModDevGradle 2.x** |
 
 ## 📜 Лицензия
