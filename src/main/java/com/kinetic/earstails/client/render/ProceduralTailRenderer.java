@@ -120,7 +120,7 @@ public class ProceduralTailRenderer {
                                                     boolean customTex, int sides, int subdivisions) {
         int N = activeSegments + 1;
         Vec3[] P = new Vec3[N];
-        P[0] = transformTailPoint(smoothRoot, smoothRoot, 0.0D, layerOffset.scale(0.35D));
+        P[0] = transformTailPoint(smoothRoot, smoothRoot.subtract(spineBaseDir.scale(0.10D)), 0.0D, layerOffset.scale(0.35D));
         for (int s = 0; s < activeSegments; s++) {
             double factor = (s + 1) / (double) activeSegments;
             P[s + 1] = transformTailPoint(smoothRoot, inst.smoothPoints[s], fanAngleRad * factor,
@@ -159,6 +159,8 @@ public class ProceduralTailRenderer {
             double rEnd = getVisualRadius(data, Math.min(s + 1, activeSegments - 1), activeSegments) * radiusMultiplier;
             if (j == M - 1) rEnd = getVisualRadius(data, activeSegments - 1, activeSegments) * radiusMultiplier;
             R[j] = Mth.lerp(t, rStart, rEnd);
+            // * 2.1.5.1: корневое кольцо толще и утоплено в тело - хвост "растёт" из тела без щели.
+            if (j == 0) R[j] *= 1.45D; else if (j == 1) R[j] *= 1.18D;
 
             double overallT = j / (double) (M - 1);
             // ★ При кастомной текстуре цветовой тинт не нужен — рисует сама текстура:
