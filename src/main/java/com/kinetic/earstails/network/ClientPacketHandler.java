@@ -14,6 +14,11 @@ public final class ClientPacketHandler {
     }
 
     public static void handleSync(SyncEarsTailPacket packet) {
+        if (Minecraft.getInstance().player != null
+                && packet.getPlayerId().equals(Minecraft.getInstance().player.getUUID())
+                && com.kinetic.earstails.client.gui.EarsTailCustomizationScreen.hasUnsavedChanges()) {
+            return;
+        }
         if (Minecraft.getInstance().level != null && packet.getPlayerId() != null) {
             Player player = Minecraft.getInstance().level.getPlayerByUUID(packet.getPlayerId());
             if (player != null) {

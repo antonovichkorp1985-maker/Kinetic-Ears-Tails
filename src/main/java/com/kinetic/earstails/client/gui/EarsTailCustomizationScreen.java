@@ -31,6 +31,10 @@ import java.io.File;
  */
 public class EarsTailCustomizationScreen extends Screen {
     private final PlayerEarsTailData localData = new PlayerEarsTailData();
+    // * 2.1.5.1: пока экран открыт и есть несохранённые правки, клиент игнорирует
+    //   собственную серверную синхронизацию, чтобы сервер не перетирал изменения.
+    private static volatile boolean guiDirty = false;
+    public static boolean hasUnsavedChanges() { return guiDirty; }
     private int activeTab = 0; // 0 = Пресеты, 1 = Ушки, 2 = Хвост, 3 = Текстура
 
     private TextureCanvasWidget canvasWidget;
@@ -421,6 +425,7 @@ public class EarsTailCustomizationScreen extends Screen {
     }
 
     private void applyLiveUpdate() {
+        guiDirty = true;
         if (Minecraft.getInstance().player != null) {
             PlayerEarsTailData data = ModAttachments.get(Minecraft.getInstance().player);
             data.copyFrom(localData);
