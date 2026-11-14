@@ -130,5 +130,6 @@
   "gui.faradayears.canvas.col.3": "Крл",
   "gui.faradayears.color.picker": "Выбор цвета",
   "gui.faradayears.canvas.uv.around": "Вокруг хвоста →",
-  "gui.faradayears.extra.swing.axis": "Ось махания: %s"
+  "gui.faradayears.extra.swing.axis": "Ось махания: %s",
+  "gui.faradayears.behavior.custom": "Настраиваемое виляние"
 }

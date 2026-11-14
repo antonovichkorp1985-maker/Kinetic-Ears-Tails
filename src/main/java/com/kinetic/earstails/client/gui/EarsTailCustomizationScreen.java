@@ -170,21 +170,31 @@ public class EarsTailCustomizationScreen extends Screen {
             addRenderableWidget(new CustomSlider(panelLeft, topPos + 140, btnWidth, 18, "slider.faradayears.tail_scale_x", 0.5f, 2.5f, localData.getTailScaleX(), val -> { localData.setTailScaleX(val); applyLiveUpdate(); }));
             addRenderableWidget(new CustomSlider(panelLeft, topPos + 160, btnWidth, 18, "slider.faradayears.tail_rot_x", -16.0f, 16.0f, localData.getTailRotX(), val -> { localData.setTailRotX(val); applyLiveUpdate(); }));
 
-            // * 2.1.5.1: унификация с Forge-портами: полный набор управления вилянием
-            //   (ось + амплитуда + скорость) вместо одной кнопки "Поведение".
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.extra.swing.axis", Component.translatable(getWagAxisKey(localData.getTailWagAxis()))), b -> {
-                localData.setTailWagAxis((localData.getTailWagAxis() + 1) % 4);
+            Button wagAxisBtn = Button.builder(Component.translatable("gui.faradayears.extra.swing.axis", Component.translatable(getWagAxisKey(localData.getTailWagAxis()))), b -> {
+                localData.setTailWagAxis((localData.getTailWagAxis() + 1) % 3);
                 b.setMessage(Component.translatable("gui.faradayears.extra.swing.axis", Component.translatable(getWagAxisKey(localData.getTailWagAxis()))));
                 applyLiveUpdate();
-            }).bounds(panelLeft, topPos + 180, btnWidth, 18).build());
-            addRenderableWidget(new CustomSlider(panelLeft, topPos + 200, btnWidth, 18, "slider.faradayears.wag_amplitude", 0.0f, 45.0f, localData.getTailWagAmplitude(), val -> { localData.setTailWagAmplitude(val); applyLiveUpdate(); }));
-            addRenderableWidget(new CustomSlider(panelLeft, topPos + 220, btnWidth, 18, "slider.faradayears.wag_speed", 0.5f, 5.0f, localData.getTailWagSpeed(), val -> { localData.setTailWagSpeed(val); applyLiveUpdate(); }));
-
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.tail.reset"), b -> {
+            }).bounds(panelLeft, topPos + 200, btnWidth, 18).build();
+            CustomSlider wagAmpSlider = new CustomSlider(panelLeft, topPos + 220, btnWidth, 18, "slider.faradayears.wag_amplitude", 0.0f, 45.0f, localData.getTailWagAmplitude(), val -> { localData.setTailWagAmplitude(val); applyLiveUpdate(); });
+            CustomSlider wagSpeedSlider = new CustomSlider(panelLeft, topPos + 240, btnWidth, 18, "slider.faradayears.wag_speed", 0.5f, 5.0f, localData.getTailWagSpeed(), val -> { localData.setTailWagSpeed(val); applyLiveUpdate(); });
+            Button wagResetBtn = Button.builder(Component.translatable("gui.faradayears.tail.reset"), b -> {
                 localData.resetTailOnly();
                 applyLiveUpdate();
-                requestWidgetRebuild();
-            }).bounds(panelLeft, topPos + 242, btnWidth, 18).build());
+                requestWidgetRebuild();}).bounds(panelLeft, topPos + 242, btnWidth, 18).build();
+            boolean wagCustomNow = localData.getTailWagMode() == 2;
+            wagAxisBtn.setVisible(wagCustomNow); wagAmpSlider.setVisible(wagCustomNow); wagSpeedSlider.setVisible(wagCustomNow);
+            wagResetBtn.setY(topPos + (wagCustomNow ? 282 : 242));
+            Button wagModeBtn = Button.builder(Component.translatable("gui.faradayears.behavior", Component.translatable(getWagModeKey(localData.getTailWagMode()))), b -> {
+                localData.setTailWagMode((localData.getTailWagMode() + 1) % 3);
+                b.setMessage(Component.translatable("gui.faradayears.behavior", Component.translatable(getWagModeKey(localData.getTailWagMode()))));
+                boolean custom = localData.getTailWagMode() == 2;
+                wagAxisBtn.setVisible(custom); wagAmpSlider.setVisible(custom); wagSpeedSlider.setVisible(custom);
+                wagResetBtn.setY(topPos + (custom ? 282 : 242));
+                applyLiveUpdate();
+            }).bounds(panelLeft, topPos + 180, btnWidth, 18).build();
+            addRenderableWidget(wagModeBtn); addRenderableWidget(wagAxisBtn); addRenderableWidget(wagAmpSlider); addRenderableWidget(wagSpeedSlider); addRenderableWidget(wagResetBtn);
+
+
         } else if (activeTab == 3) {
             // ★ 1.2.0: тумблер применения кастомной текстуры (единый лист 64x64):
             addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.texture.toggle", onOff(localData.isCustomTextureEnabled())), b -> {
@@ -322,6 +332,9 @@ public class EarsTailCustomizationScreen extends Screen {
         }
     }
 
+    private String getWagModeName(int mode) {
+        return mode == 0 ? "gui.faradayears.behavior.off" : (mode == 1 ? "gui.faradayears.behavior.realistic" : "gui.faradayears.behavior.custom");
+    }
     /** Lang-ключ названия оси виляния (0..3). */
     private String getWagAxisKey(int axis) {
         return "gui.faradayears.wag." + axis;

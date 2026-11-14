@@ -130,5 +130,6 @@
   "gui.faradayears.canvas.col.3": "Lapin",
   "gui.faradayears.color.picker": "Sélecteur de couleur",
   "gui.faradayears.canvas.uv.around": "Autour de la queue →",
-  "gui.faradayears.extra.swing.axis": "Axe de balancement : %s"
+  "gui.faradayears.extra.swing.axis": "Axe de balancement : %s",
+  "gui.faradayears.behavior.custom": "Balancement personnalisé"
 }
