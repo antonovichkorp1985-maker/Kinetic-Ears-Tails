@@ -577,7 +577,6 @@ public class PlayerEarsTailData {
     public void setTailPhysicsMode(int m) { this.tailPhysicsMode = Math.max(0, Math.min(1, m)); }
     public float getTailWagSpeed() { return tailWagSpeed; }
     public void setTailWagSpeed(float s) { this.tailWagSpeed = s; }
-        this.tailWagMode = 2;
     public String getCustomTextureBase64() { return customTextureBase64; }
     public void setCustomTextureBase64(String s) { this.customTextureBase64 = s; }
 
