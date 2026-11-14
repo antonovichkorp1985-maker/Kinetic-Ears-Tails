@@ -36,6 +36,10 @@ public class EarsTailCustomizationScreen extends Screen {
         }
     }
     private final PlayerEarsTailData localData = new PlayerEarsTailData();
+    // * 2.1.5.1: пока экран открыт и есть несохранённые правки, клиент игнорирует
+    //   собственную серверную синхронизацию, чтобы сервер не перетирал изменения.
+    private static volatile boolean guiDirty = false;
+    public static boolean hasUnsavedChanges() { return guiDirty; }
     private int activeTab = 0; // 0 = Пресеты, 1 = Ушки, 2 = Хвост, 3 = Текстура
 
     private TextureCanvasWidget canvasWidget;
@@ -375,6 +379,7 @@ public class EarsTailCustomizationScreen extends Screen {
     }
 
     private void applyLiveUpdate() {
+        guiDirty = true;
         if (Minecraft.getInstance().player != null) {
             Minecraft.getInstance().player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
                 data.copyFrom(localData);
@@ -387,6 +392,7 @@ public class EarsTailCustomizationScreen extends Screen {
             if (canvasWidget != null && activeTab == 3) {
                 localData.setCustomTextureBase64(canvasWidget.exportToBase64());
             }
+            guiDirty = false;
             Minecraft.getInstance().player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
                 data.copyFrom(localData);
                 net.minecraft.nbt.CompoundTag tag = data.saveNBTData();
