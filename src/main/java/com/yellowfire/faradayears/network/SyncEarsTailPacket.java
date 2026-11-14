@@ -48,7 +48,7 @@ public class SyncEarsTailPacket {
                         player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
                             if (Minecraft.getInstance().player != null
                             && packet.playerId.equals(Minecraft.getInstance().player.getUUID())
-                            && com/yellowfire/faradayears.client.gui.EarsTailCustomizationScreen.hasUnsavedChanges()) {
+                            && com.yellowfire.faradayears.client.gui.EarsTailCustomizationScreen.hasUnsavedChanges()) {
                         return;
                     }
                     data.loadNBTData(packet.dataTag);
