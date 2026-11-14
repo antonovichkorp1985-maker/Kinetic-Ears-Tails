@@ -170,14 +170,12 @@ public class EarsTailCustomizationScreen extends Screen {
                 applyLiveUpdate();
                 requestWidgetRebuild();});
             boolean wagCustomNow = localData.getTailWagMode() == 2;
-            wagAxisBtn.setVisible(wagCustomNow); wagAmpSlider.setVisible(wagCustomNow); wagSpeedSlider.setVisible(wagCustomNow);
-            wagResetBtn.setY(topPos + (wagCustomNow ? 282 : 242));
+            wagAxisBtn.visible = wagCustomNow; wagAmpSlider.visible = wagCustomNow; wagSpeedSlider.visible = wagCustomNow;
             Button wagModeBtn = new Button(panelLeft, topPos + 180, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.behavior", Texts.tr(getWagModeName(localData.getTailWagMode())))), b -> {
                 localData.setTailWagMode((localData.getTailWagMode() + 1) % 3);
                 b.setMessage(Component.literal(Texts.tr("gui.faradayears.behavior", Texts.tr(getWagModeName(localData.getTailWagMode())))));
                 boolean custom = localData.getTailWagMode() == 2;
-                wagAxisBtn.setVisible(custom); wagAmpSlider.setVisible(custom); wagSpeedSlider.setVisible(custom);
-                wagResetBtn.setY(topPos + (custom ? 282 : 242));
+                wagAxisBtn.visible = custom; wagAmpSlider.visible = custom; wagSpeedSlider.visible = custom;
                 applyLiveUpdate();
             });
             addRenderableWidget(wagModeBtn); addRenderableWidget(wagAxisBtn); addRenderableWidget(wagAmpSlider); addRenderableWidget(wagSpeedSlider); addRenderableWidget(wagResetBtn);
