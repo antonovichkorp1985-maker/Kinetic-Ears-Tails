@@ -129,5 +129,6 @@
   "gui.faradayears.canvas.col.2": "Wolf",
   "gui.faradayears.canvas.col.3": "Bunny",
   "gui.faradayears.color.picker": "Color picker",
-  "gui.faradayears.canvas.uv.around": "Around tail →"
+  "gui.faradayears.canvas.uv.around": "Around tail →",
+  "gui.faradayears.extra.swing.axis": "Swing axis: %s"
 }

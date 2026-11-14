@@ -129,5 +129,6 @@
   "gui.faradayears.canvas.col.2": "Wolf",
   "gui.faradayears.canvas.col.3": "Hase",
   "gui.faradayears.color.picker": "Farbauswahl",
-  "gui.faradayears.canvas.uv.around": "Um den Schwanz herum →"
+  "gui.faradayears.canvas.uv.around": "Um den Schwanz herum →",
+  "gui.faradayears.extra.swing.axis": "Schwungachse: %s"
 }
