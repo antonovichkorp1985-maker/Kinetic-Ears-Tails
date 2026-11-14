@@ -163,11 +163,14 @@ public class PhysicsChain {
             Vec3 lateralWag = Vec3.ZERO;
             // В реалистичном режиме старый синус осей не используется: wagAxis теперь лишь
             // переключатель намеренного поведения (3=выкл., остальные legacy=реалистичное).
-            boolean wagActive = (physicsMode != MODE_REALISTIC && wagAxis != 3 && wagAmp > 0.05f && i > 0);
+            boolean wagActive = (wagAxis != 3 && wagAmp > 0.05f && i > 0);
+            // * 2.1.5.1: намеренное виляние со слайдеров работает и в реалистичном режиме
+            //   (ослаблено, чтобы не ломать физическую иллюзию).
+            double wagModeScale = (physicsMode == MODE_REALISTIC) ? 0.6D : 1.0D;
             if (wagActive) {
                 double segTime = time - distal * 1.5D; // Бегущая волна виляния по длине хвоста
-                double wagForce = Math.sin(segTime) * (wagAmp * 0.0075D);
-                double wagForce2 = Math.cos(segTime * 0.8D) * (wagAmp * 0.006D);
+                double wagForce = Math.sin(segTime) * (wagAmp * 0.0075D) * wagModeScale;
+                double wagForce2 = Math.cos(segTime * 0.8D) * (wagAmp * 0.006D) * wagModeScale;
                 if (wagAxis == 0) lateralWag = sideVector.scale(wagForce * distal);
                 else if (wagAxis == 1) lateralWag = upVector.scale(wagForce * distal);
                 else if (wagAxis == 2) lateralWag = sideVector.scale(wagForce * distal).add(upVector.scale(wagForce2 * distal));
@@ -219,6 +222,20 @@ public class PhysicsChain {
             // свободного падения не зависело от толщины тканей. Масса остаётся доступна
             // для последующего mass-weighted решателя суставов.
             p.applyForce(gravity.scale(gScale * p.mass));
+            // * 2.1.5.1: плавучесть: погружённые секции хвоста выталкиваются к поверхности
+            //   воды (включая модовую воду), хвост лежит на поверхности, а не тонет.
+            if (level != null) {
+                net.minecraft.core.BlockPos bp = new net.minecraft.core.BlockPos(
+                        Mth.floor(p.position.x), Mth.floor(p.position.y), Mth.floor(p.position.z));
+                net.minecraft.world.level.material.FluidState fs = level.getFluidState(bp);
+                if (!fs.isEmpty()) {
+                    double surface = bp.getY() + fs.getHeight(level, bp);
+                    if (p.position.y < surface) {
+                        double sub = Math.min(0.6D, surface - p.position.y);
+                        p.applyForce(new Vec3(0, sub * 0.10D * p.mass, 0));
+                    }
+                }
+            }
             if (lateralWag.lengthSqr() > 0.0D
                     && !(physicsMode == MODE_REALISTIC && PASSIVE_REALISTIC_TAIL)) {
                 p.applyForce(lateralWag);
