@@ -174,5 +174,6 @@
   "gui.faradayears.extra.body.shoulder_width_x": "Schulter/Rumpfbreite X: ",
   "gui.faradayears.extra.template.step1": "1. Drücke [💾 Klare UV-Vorlage herunterladen (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. Im Spielordner (.minecraft) erscheint 'kinetic_template.png'.",
-  "gui.faradayears.extra.template.step3": "3. Male es in einem Editor, speichere als 'kinetic_custom.png' und lade es hoch!"
+  "gui.faradayears.extra.template.step3": "3. Male es in einem Editor, speichere als 'kinetic_custom.png' und lade es hoch!",
+  "gui.faradayears.behavior.custom": "Eigenes Wedeln"
 }

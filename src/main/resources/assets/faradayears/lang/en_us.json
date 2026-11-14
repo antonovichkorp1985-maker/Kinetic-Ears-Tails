@@ -174,5 +174,6 @@
   "gui.faradayears.extra.body.shoulder_width_x": "Shoulder/torso width X: ",
   "gui.faradayears.extra.template.step1": "1. Press [💾 Download a clear UV template (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. A 'kinetic_template.png' will appear in the game folder (.minecraft).",
-  "gui.faradayears.extra.template.step3": "3. Paint it in an editor, save as 'kinetic_custom.png' and upload!"
+  "gui.faradayears.extra.template.step3": "3. Paint it in an editor, save as 'kinetic_custom.png' and upload!",
+  "gui.faradayears.behavior.custom": "Custom wag"
 }

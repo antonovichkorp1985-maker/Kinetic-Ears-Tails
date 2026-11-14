@@ -174,5 +174,6 @@
   "gui.faradayears.extra.body.shoulder_width_x": "Largeur épaules/torse X : ",
   "gui.faradayears.extra.template.step1": "1. Clique sur [💾 Télécharger un modèle UV clair (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. Un 'kinetic_template.png' apparaîtra dans le dossier du jeu (.minecraft).",
-  "gui.faradayears.extra.template.step3": "3. Peins-le dans un éditeur, enregistre sous 'kinetic_custom.png' et envoie-le !"
+  "gui.faradayears.extra.template.step3": "3. Peins-le dans un éditeur, enregistre sous 'kinetic_custom.png' et envoie-le !",
+  "gui.faradayears.behavior.custom": "Balancement personnalisé"
 }
