@@ -41,7 +41,7 @@ public class PlayerEarsTailData {
     private int tailColorSecondary = 0xC44D14;
     private boolean animate = true;
 
-    private int tailWagAxis = 3;
+    private int tailWagAxis = 0; // 0=бок, 1=верх, 2=оба, 3=выкл; дефолт - виляние включено
     private float tailWagAmplitude = 14.0f;
     private float tailWagSpeed = 1.5f;
     private String customTextureBase64 = "";
