@@ -16,9 +16,9 @@ import java.lang.invoke.MethodType;
  */
 public final class WindBridge {
     /** Насколько сильно ветер PMWeather влияет на хвост (0..1). */
-    private static final double INFLUENCE = 0.35D;
+    private static final double INFLUENCE = 0.22D;
     /** Предохранитель: максимальная добавка ветра к силам симуляции. */
-    private static final double MAX_WIND = 0.09D;
+    private static final double MAX_WIND = 0.06D;
 
     private static boolean resolved;
     private static MethodHandle getWind;
