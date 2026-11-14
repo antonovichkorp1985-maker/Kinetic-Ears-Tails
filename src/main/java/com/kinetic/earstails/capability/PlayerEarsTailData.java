@@ -605,7 +605,6 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     public void setTailWagAmplitude(float a) { this.tailWagAmplitude = a; }
     public float getTailWagSpeed() { return tailWagSpeed; }
     public void setTailWagSpeed(float s) { this.tailWagSpeed = s; }
-        this.tailWagMode = 2;
     public int getTailPhysicsMode() { return tailPhysicsMode; }
     public void setTailPhysicsMode(int m) { this.tailPhysicsMode = Math.max(0, Math.min(2, m)); }
     public boolean isCustomTextureEnabled() { return customTextureEnabled; }
