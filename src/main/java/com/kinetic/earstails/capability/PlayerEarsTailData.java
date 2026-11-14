@@ -63,6 +63,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     private boolean animate = true;
 
     private int tailWagAxis = 0; // 0=бок, 1=верх, 2=оба, 3=выкл; дефолт - виляние включено
+    private int tailWagMode = 1; // 0=выкл, 1=реалистичные реакции, 2=настраиваемое виляние
     private float tailWagAmplitude = 14.0f;
     private float tailWagSpeed = 1.5f;
     private String customTextureBase64 = "";
@@ -136,8 +137,10 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailColorSecondary = other.tailColorSecondary;
         this.animate = other.animate;
         this.tailWagAxis = other.tailWagAxis;
+        this.tailWagMode = other.tailWagMode;
         this.tailWagAmplitude = other.tailWagAmplitude;
         this.tailWagSpeed = other.tailWagSpeed;
+        this.tailWagMode = 2;
         this.customTextureBase64 = other.customTextureBase64;
         this.tailPhysicsMode = other.tailPhysicsMode;
         this.customTextureEnabled = other.customTextureEnabled;
@@ -186,9 +189,10 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailColorPrimary = 0x262220;
         this.tailColorSecondary = 0xC44D14;
         this.animate = true;
-        this.tailWagAxis = 3;
+        this.tailWagAxis = 0;
         this.tailWagAmplitude = 14.0f;
         this.tailWagSpeed = 1.5f;
+        this.tailWagMode = 1;
     }
 
     public void applyFoxPreset() {
@@ -210,6 +214,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagAxis = 0;
         this.tailWagAmplitude = 16.0f;
         this.tailWagSpeed = 1.8f;
+        this.tailWagMode = 2;
     }
 
     public void applyWolfPreset() {
@@ -231,6 +236,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagAxis = 0;
         this.tailWagAmplitude = 12.0f;
         this.tailWagSpeed = 1.2f;
+        this.tailWagMode = 2;
     }
 
     public void applyBunnyPreset() {
@@ -252,6 +258,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagAxis = 1;
         this.tailWagAmplitude = 8.0f;
         this.tailWagSpeed = 2.5f;
+        this.tailWagMode = 2;
     }
 
     public void applyKitsunePreset() {
@@ -273,6 +280,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagAxis = 0;
         this.tailWagAmplitude = 18.0f;
         this.tailWagSpeed = 1.6f;
+        this.tailWagMode = 2;
     }
 
     public void applyRibbonCatPreset() {
@@ -294,6 +302,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagAxis = 2;
         this.tailWagAmplitude = 16.0f;
         this.tailWagSpeed = 1.8f;
+        this.tailWagMode = 2;
     }
 
     public void resetTailOnly() {
@@ -308,6 +317,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagAxis = 3;
         this.tailWagAmplitude = 14.0f;
         this.tailWagSpeed = 1.5f;
+        this.tailWagMode = 2;
         this.tailPhysicsMode = 1;
     }
 
@@ -408,6 +418,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         nbt.putInt("TailColorSecondary", tailColorSecondary);
         nbt.putBoolean("Animate", animate);
         nbt.putInt("TailWagAxis", tailWagAxis);
+        nbt.putInt("TailWagMode", tailWagMode);
         nbt.putFloat("TailWagAmplitude", tailWagAmplitude);
         nbt.putFloat("TailWagSpeed", tailWagSpeed);
         if (customTextureBase64 != null && !customTextureBase64.isEmpty()) {
@@ -477,7 +488,14 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         if (nbt.contains("TailColorPrimary")) tailColorPrimary = nbt.getInt("TailColorPrimary");
         if (nbt.contains("TailColorSecondary")) tailColorSecondary = nbt.getInt("TailColorSecondary");
         if (nbt.contains("Animate")) animate = nbt.getBoolean("Animate");
+        if (nbt.contains("TailWagMode")) {
+            tailWagMode = Math.max(0, Math.min(2, nbt.getInt("TailWagMode")));
+        } else if (nbt.contains("TailWagAxis")) {
+            // миграция с версий до 2.1.5.1: ось 3 (выкл) -> режим 0, иначе -> режим 1 (реалистичный)
+            tailWagMode = (nbt.getInt("TailWagAxis") == 3) ? 0 : 1;
+        }
         if (nbt.contains("TailWagAxis")) tailWagAxis = nbt.getInt("TailWagAxis");
+        if (tailWagAxis > 2) tailWagAxis = 0; // legacy: ось 3 больше не используется
         if (nbt.contains("TailWagAmplitude")) tailWagAmplitude = nbt.getFloat("TailWagAmplitude");
         if (nbt.contains("TailWagSpeed")) tailWagSpeed = nbt.getFloat("TailWagSpeed");
         if (nbt.contains("CustomTextureBase64")) customTextureBase64 = nbt.getString("CustomTextureBase64");
@@ -580,10 +598,14 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     public void setAnimate(boolean a) { this.animate = a; }
     public int getTailWagAxis() { return tailWagAxis; }
     public void setTailWagAxis(int a) { this.tailWagAxis = a; }
+    public int getTailWagMode() { return tailWagMode; }
+    public void setTailWagMode(int m) { this.tailWagMode = Math.max(0, Math.min(2, m)); }
+
     public float getTailWagAmplitude() { return tailWagAmplitude; }
     public void setTailWagAmplitude(float a) { this.tailWagAmplitude = a; }
     public float getTailWagSpeed() { return tailWagSpeed; }
     public void setTailWagSpeed(float s) { this.tailWagSpeed = s; }
+        this.tailWagMode = 2;
     public int getTailPhysicsMode() { return tailPhysicsMode; }
     public void setTailPhysicsMode(int m) { this.tailPhysicsMode = Math.max(0, Math.min(2, m)); }
     public boolean isCustomTextureEnabled() { return customTextureEnabled; }
