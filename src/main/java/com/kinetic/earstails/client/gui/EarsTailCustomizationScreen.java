@@ -330,7 +330,7 @@ public class EarsTailCustomizationScreen extends Screen {
         }
     }
 
-    private String getWagModeName(int mode) {
+    private String getWagModeKey(int mode) {
         return mode == 0 ? "gui.faradayears.behavior.off" : (mode == 1 ? "gui.faradayears.behavior.realistic" : "gui.faradayears.behavior.custom");
     }
     /** Lang-ключ названия оси виляния (0..3). */
