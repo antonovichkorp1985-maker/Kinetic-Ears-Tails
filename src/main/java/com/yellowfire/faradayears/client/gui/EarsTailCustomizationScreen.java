@@ -164,19 +164,31 @@ public class EarsTailCustomizationScreen extends Screen {
             addRenderableWidget(new CustomSlider(panelLeft, topPos + 140, btnWidth, 18, Texts.tr("gui.faradayears.extra.body.width_x"), 0.5f, 2.5f, localData.getTailScaleX(), val -> { localData.setTailScaleX(val); applyLiveUpdate(); }));
             addRenderableWidget(new CustomSlider(panelLeft, topPos + 160, btnWidth, 18, Texts.tr("gui.faradayears.extra.tail.lift_z_y"), -16.0f, 16.0f, localData.getTailRotX(), val -> { localData.setTailRotX(val); applyLiveUpdate(); }));
 
-            addRenderableWidget(new CompatButton(panelLeft, topPos + 180, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.extra.swing.axis", getWagAxisName(localData.getTailWagAxis()))), b -> {
-                localData.setTailWagAxis((localData.getTailWagAxis() + 1) % 4);
+                        CompatButton wagAxisBtn = new CompatButton(panelLeft, topPos + 200, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.extra.swing.axis", getWagAxisName(localData.getTailWagAxis()))), b -> {
+                localData.setTailWagAxis((localData.getTailWagAxis() + 1) % 3);
                 b.setMessage(Component.literal(Texts.tr("gui.faradayears.extra.swing.axis", getWagAxisName(localData.getTailWagAxis()))));
                 applyLiveUpdate();
-            }));
-            addRenderableWidget(new CustomSlider(panelLeft, topPos + 200, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.amplitude"), 0.0f, 45.0f, localData.getTailWagAmplitude(), val -> { localData.setTailWagAmplitude(val); applyLiveUpdate(); }));
-            addRenderableWidget(new CustomSlider(panelLeft, topPos + 220, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.speed"), 0.5f, 5.0f, localData.getTailWagSpeed(), val -> { localData.setTailWagSpeed(val); applyLiveUpdate(); }));
-
-            addRenderableWidget(new CompatButton(panelLeft, topPos + 242, btnWidth, 18, Texts.tc("gui.faradayears.tail.reset"), b -> {
+            });
+            CustomSlider wagAmpSlider = new CustomSlider(panelLeft, topPos + 220, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.amplitude"), 0.0f, 45.0f, localData.getTailWagAmplitude(), val -> { localData.setTailWagAmplitude(val); applyLiveUpdate(); });
+            CustomSlider wagSpeedSlider = new CustomSlider(panelLeft, topPos + 240, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.speed"), 0.5f, 5.0f, localData.getTailWagSpeed(), val -> { localData.setTailWagSpeed(val); applyLiveUpdate(); });
+            CompatButton wagResetBtn = new CompatButton(panelLeft, topPos + 242, btnWidth, 18, Texts.tc("gui.faradayears.tail.reset"), b -> {
                 localData.resetTailOnly();
                 applyLiveUpdate();
-                requestWidgetRebuild();
-            }));
+                requestWidgetRebuild();});
+            boolean wagCustomNow = localData.getTailWagMode() == 2;
+            wagAxisBtn.setVisible(wagCustomNow); wagAmpSlider.setVisible(wagCustomNow); wagSpeedSlider.setVisible(wagCustomNow);
+            wagResetBtn.setY(topPos + (wagCustomNow ? 282 : 242));
+            CompatButton wagModeBtn = new CompatButton(panelLeft, topPos + 180, btnWidth, 18, Component.literal(Texts.tr("gui.faradayears.behavior", Texts.tr(getWagModeName(localData.getTailWagMode())))), b -> {
+                localData.setTailWagMode((localData.getTailWagMode() + 1) % 3);
+                b.setMessage(Component.literal(Texts.tr("gui.faradayears.behavior", Texts.tr(getWagModeName(localData.getTailWagMode()))));
+                boolean custom = localData.getTailWagMode() == 2;
+                wagAxisBtn.setVisible(custom); wagAmpSlider.setVisible(custom); wagSpeedSlider.setVisible(custom);
+                wagResetBtn.setY(topPos + (custom ? 282 : 242));
+                applyLiveUpdate();
+            });
+            addRenderableWidget(wagModeBtn); addRenderableWidget(wagAxisBtn); addRenderableWidget(wagAmpSlider); addRenderableWidget(wagSpeedSlider); addRenderableWidget(wagResetBtn);
+
+
         } else if (activeTab == 3) {
             addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 20, Texts.tc("gui.faradayears.extra.btn.download_template"), b -> exportCustom2StripTemplateToDisk(b)));
             addRenderableWidget(new CompatButton(panelLeft, topPos + 22, btnWidth, 20, Texts.tc("gui.faradayears.texture.load"), b -> loadCustomTextureFromDisk(b)));
@@ -288,6 +300,9 @@ public class EarsTailCustomizationScreen extends Screen {
         }
     }
 
+    private String getWagModeName(int mode) {
+        return mode == 0 ? "gui.faradayears.behavior.off" : (mode == 1 ? "gui.faradayears.behavior.realistic" : "gui.faradayears.behavior.custom");
+    }
     private String getWagAxisName(int axis) {
         return switch (axis) {
             case 0 -> Texts.tr("gui.faradayears.wag.0");

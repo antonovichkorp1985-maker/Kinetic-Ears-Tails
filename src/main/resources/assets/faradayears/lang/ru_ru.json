@@ -174,5 +174,6 @@
   "gui.faradayears.extra.body.shoulder_width_x": "Ширина плеч/торса X: ",
   "gui.faradayears.extra.template.step1": "1. Нажми [💾 Скачать понятный шаблон развёртки (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. В папке игры (.minecraft) появится 'kinetic_template.png'.",
-  "gui.faradayears.extra.template.step3": "3. Раскрась в редакторе, сохрани как 'kinetic_custom.png' и загрузи!"
+  "gui.faradayears.extra.template.step3": "3. Раскрась в редакторе, сохрани как 'kinetic_custom.png' и загрузи!",
+  "gui.faradayears.behavior.custom": "Настраиваемое виляние"
 }
