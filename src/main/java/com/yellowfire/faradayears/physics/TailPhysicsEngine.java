@@ -396,9 +396,9 @@ public class TailPhysicsEngine {
         // и оставался около центральной оси игрока. В ракурсе сзади хвост поэтому визуально
         // выходил между ног. Следуем за крестцом: немного выше и заметно дальше назад.
         boolean crouching = player.isCrouching();
-        double totalBackDist = (crouching ? 0.20D : 0.11D) + zOffsetBlocks;
+        double totalBackDist = (crouching ? 0.20D : 0.08D) + zOffsetBlocks;
         double x = player.getX() + sinBody * totalBackDist;
-        double y = player.getY() + (crouching ? 0.73D : 0.77D) + yOffsetBlocks;
+        double y = player.getY() + (crouching ? 0.73D : 0.75D) + yOffsetBlocks;
         double z = player.getZ() - cosBody * totalBackDist;
         return new Vec3(x, y, z);
     }
