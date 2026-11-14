@@ -119,7 +119,7 @@ public class PhysicsChain {
 
     public void simulateTailRope(Level level, Entity owner, Vec3 root, Vec3 rootVelocity,
                                  Vec3 gravity, Vec3 baseDirection, double baseStiffness,
-                                 int wagAxis, float wagAmp, float wagSpeed, int tailIndex, double sitBlendIn) {
+                                 int wagMode, int wagAxis, float wagAmp, float wagSpeed, int tailIndex, double sitBlendIn) {
         if (particles.isEmpty()) return;
         this.sitBlend = Math.max(0.0D, Math.min(1.0D, sitBlendIn));
 
@@ -163,7 +163,7 @@ public class PhysicsChain {
             Vec3 lateralWag = Vec3.ZERO;
             // В реалистичном режиме старый синус осей не используется: wagAxis теперь лишь
             // переключатель намеренного поведения (3=выкл., остальные legacy=реалистичное).
-            boolean wagActive = (wagAxis != 3 && wagAmp > 0.05f && i > 0);
+            boolean wagActive = (wagMode == 2 && wagAmp > 0.05f && i > 0);
             // * 2.1.5.1: намеренное виляние со слайдеров работает и в реалистичном режиме
             //   (ослаблено, чтобы не ломать физическую иллюзию).
             double wagModeScale = (physicsMode == MODE_REALISTIC) ? 0.6D : 1.0D;
@@ -184,7 +184,7 @@ public class PhysicsChain {
                 double idleScale = (1.0D - sitBlend) * (1.0D - moveBlend) * (wagActive ? 0.35D : 1.0D);
                 // Физический противовес остаётся даже при выключенной мимике.
                 double fx = turnLash;
-                if (wagAxis != 3) {
+                if (wagMode != 0) {
                     fx += Math.sin(tick * 0.045D + swayPhase - distal * 2.2D) * 0.0022D * idleScale;
                     if (flickTick > 0) {
                         double flickEnv = Math.sin(flickTick * 0.85D) * (flickTick / 12.0D);
@@ -197,7 +197,7 @@ public class PhysicsChain {
                     }
                 }
                 lateralWag = lateralWag.add(sideVector.scale(fx * distal));
-                if (wagAxis != 3) {
+                if (wagMode != 0) {
                     // Отдельная очень медленная мимика кончика вверх/вниз делает хвост
                     // выразительным, не раскачивая тяжёлое основание целиком.
                     double tipExpression = Math.cos(tick * 0.037D + swayPhase)

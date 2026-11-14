@@ -343,7 +343,7 @@ public class TailPhysicsEngine {
                     // ★ 1.3.0: обвивание вокруг ног — только в реалистичном режиме:
                     double sitAmount = (physicsMode == PhysicsChain.MODE_REALISTIC) ? state.sitBlend : 0.0D;
                     inst.chain.simulateTailRope(player.level(), player, root, rootVelocity, gravity, baseDir, baseStiffness,
-                            data.getTailWagAxis(), data.getTailWagAmplitude(), data.getTailWagSpeed(), t, sitAmount);
+                            data.getTailWagMode(), data.getTailWagAxis(), data.getTailWagAmplitude(), data.getTailWagSpeed(), t, sitAmount);
                 } else {
                     inst.chain.reset(root, baseDir, activePhysicalSegments, segmentLength, baseRadius);
                     applySoftTissueCollisionProfile(inst.chain, data, activePhysicalSegments, superVolumetric);
