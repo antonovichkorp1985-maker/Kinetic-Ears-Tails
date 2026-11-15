@@ -175,7 +175,7 @@ public class EarsTailCustomizationScreen extends Screen {
             });
             CustomSlider wagAmpSlider = new CustomSlider(panelLeft, topPos + 220, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.amplitude"), 0.0f, 45.0f, localData.getTailWagAmplitude(), val -> { localData.setTailWagAmplitude(val); applyLiveUpdate(); });
             CustomSlider wagSpeedSlider = new CustomSlider(panelLeft, topPos + 240, btnWidth, 18, Texts.tr("gui.faradayears.extra.swing.speed"), 0.5f, 5.0f, localData.getTailWagSpeed(), val -> { localData.setTailWagSpeed(val); applyLiveUpdate(); });
-            CompatButton wagResetBtn = new CompatButton(panelLeft, topPos + 242, btnWidth, 18, Texts.tc("gui.faradayears.tail.reset"), b -> {
+            CompatButton wagResetBtn = new CompatButton(panelLeft, topPos + 262, btnWidth, 18, Texts.tc("gui.faradayears.tail.reset"), b -> {
                 localData.resetTailOnly();
                 applyLiveUpdate();
                 requestWidgetRebuild();});
