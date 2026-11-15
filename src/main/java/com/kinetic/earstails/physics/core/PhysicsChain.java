@@ -251,7 +251,7 @@ public class PhysicsChain {
                 double bdz = p.position.z - owner.getZ();
                 double bdy = p.position.y - owner.getY();
                 if (bdy > -0.2D && bdy < 1.6D) {
-                    double bodyR = 0.32D + p.radius * 0.6D;
+                    double bodyR = 0.30D + p.radius;
                     double hd = Math.sqrt(bdx * bdx + bdz * bdz);
                     if (hd < bodyR && hd > 1.0E-4D) {
                         double pushOut = bodyR - hd;
@@ -446,6 +446,29 @@ public class PhysicsChain {
                 p.touchingGround = p.touchingGround || result.ground;
                 if (p.touchingGround) {
                     p.slideOnGround(physicsMode == MODE_REALISTIC ? 0.38D : 0.80D);
+                }
+            }
+        }
+        pushTailOutOfBody(owner);
+    }
+
+    /**
+     * * 2.1.5.1: финальный проход после PBD-коррекций: тело всё ещё имеет приоритет -
+     *   частицы хвоста не должны оказываться внутри цилиндра тела игрока.
+     */
+    private void pushTailOutOfBody(Entity owner) {
+        if (owner == null) return;
+        for (int i = 1; i < particles.size(); i++) {
+            PhysicsParticle p = particles.get(i);
+            double bdx = p.position.x - owner.getX();
+            double bdz = p.position.z - owner.getZ();
+            double bdy = p.position.y - owner.getY();
+            if (bdy > -0.2D && bdy < 1.6D) {
+                double bodyR = 0.30D + p.radius;
+                double hd = Math.sqrt(bdx * bdx + bdz * bdz);
+                if (hd < bodyR && hd > 1.0E-4D) {
+                    double pushOut = bodyR - hd;
+                    p.position = p.position.add(bdx / hd * pushOut, 0.0D, bdz / hd * pushOut);
                 }
             }
         }

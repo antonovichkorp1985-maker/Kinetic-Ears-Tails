@@ -162,7 +162,7 @@ public class ProceduralTailRenderer {
             if (j == M - 1) rEnd = getVisualRadius(data, activeSegments - 1, activeSegments) * radiusMultiplier;
             R[j] = Mth.lerp(t, rStart, rEnd);
             // * 2.1.5.1: корневое кольцо толще и утоплено в тело - хвост "растёт" из тела без щели.
-            if (j == 0) R[j] *= Mth.clamp(1.45D - 0.25D * (tailW - 1.0D), 1.05D, 1.45D); else if (j == 1) R[j] *= Mth.clamp(1.18D - 0.10D * (tailW - 1.0D), 1.0D, 1.18D);
+            if (j == 0) { R[j] *= Mth.clamp(1.45D - 0.25D * (tailW - 1.0D), 1.05D, 1.45D); R[j] = Math.min(R[j], 0.34D); } else if (j == 1) R[j] *= Mth.clamp(1.18D - 0.10D * (tailW - 1.0D), 1.0D, 1.18D);
 
             double overallT = j / (double) (M - 1);
             // ★ При кастомной текстуре цветовой тинт не нужен — рисует сама текстура:
