@@ -115,7 +115,6 @@ public class PlayerEarsTailData {
         this.tailWagMode = other.tailWagMode;
         this.tailWagAmplitude = other.tailWagAmplitude;
         this.tailWagSpeed = other.tailWagSpeed;
-        this.tailWagMode = 2;
         this.customTextureBase64 = other.customTextureBase64;
 
         this.gender = other.gender;
