@@ -140,7 +140,6 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagMode = other.tailWagMode;
         this.tailWagAmplitude = other.tailWagAmplitude;
         this.tailWagSpeed = other.tailWagSpeed;
-        this.tailWagMode = 2;
         this.customTextureBase64 = other.customTextureBase64;
         this.tailPhysicsMode = other.tailPhysicsMode;
         this.customTextureEnabled = other.customTextureEnabled;

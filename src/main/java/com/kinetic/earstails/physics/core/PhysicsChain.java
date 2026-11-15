@@ -245,6 +245,20 @@ public class PhysicsChain {
                     ? Mth.clamp(damping - distal * 0.035D, 0.72D, 0.92D)
                     : damping;
             p.verlet(tissueDamping);
+            // * 2.1.5.1: хвост не проникает сквозь тело: выталкивание частиц из цилиндра тела.
+            if (owner != null && i > 0) {
+                double bdx = p.position.x - owner.getX();
+                double bdz = p.position.z - owner.getZ();
+                double bdy = p.position.y - owner.getY();
+                if (bdy > -0.2D && bdy < 1.6D) {
+                    double bodyR = 0.32D + p.radius * 0.6D;
+                    double hd = Math.sqrt(bdx * bdx + bdz * bdz);
+                    if (hd < bodyR && hd > 1.0E-4D) {
+                        double pushOut = bodyR - hd;
+                        p.position = p.position.add(bdx / hd * pushOut, 0.0D, bdz / hd * pushOut);
+                    }
+                }
+            }
         }
 
         boolean crouching = (owner != null && owner.isShiftKeyDown());
