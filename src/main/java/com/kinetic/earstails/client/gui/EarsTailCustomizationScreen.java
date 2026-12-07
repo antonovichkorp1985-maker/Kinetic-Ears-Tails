@@ -224,12 +224,13 @@ public class EarsTailCustomizationScreen extends Screen {
                 b.setMessage(Component.translatable("gui.faradayears.texture.zones", onOff(canvasWidget.isZoneOverlayVisible())));
             }).bounds(panelLeft + 156, topPos + 196, 88, 18).build());
         } else if (activeTab == 4) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.body.gender", Component.translatable(getGenderKey(localData.getGender()))), b -> {
-                localData.setGender((localData.getGender() + 1) % 4);
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.body.gender", Component.translatable(getGenderKey(localData.getGender() == 3 ? 2 : localData.getGender() == 1 ? 0 : localData.getGender()))), b -> {
+                localData.setGender((localData.getGender() == 2 || localData.getGender() == 3) ? 0 : 2);
                 applyLiveUpdate();
                 requestWidgetRebuild();
             }).bounds(panelLeft, topPos, btnWidth, 20).build());
 
+            /* Chest/hips controls disabled; retained for possible future restoration.
             if (localData.getGender() == 1 || localData.getGender() == 3) {
                 addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.body.chest", onOff(localData.isShowChest())), b -> {
                     localData.setShowChest(!localData.isShowChest());
@@ -251,8 +252,10 @@ public class EarsTailCustomizationScreen extends Screen {
                 addRenderableWidget(new CustomSlider(panelLeft, topPos + 144, btnWidth, 18, "slider.faradayears.jiggle", 0.0f, 2.0f, localData.getBodyJiggleStrength(), val -> { localData.setBodyJiggleStrength(val); applyLiveUpdate(); }));
             }
 
+            */
+
             if (localData.getGender() == 2 || localData.getGender() == 3) {
-                int startY = (localData.getGender() == 3) ? topPos + 164 : topPos + 22;
+                int startY = topPos + 22;
                 addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.body.shoulders", onOff(localData.isShowShoulders())), b -> {
                     localData.setShowShoulders(!localData.isShowShoulders());
                     b.setMessage(Component.translatable("gui.faradayears.body.shoulders", onOff(localData.isShowShoulders())));
@@ -262,7 +265,7 @@ public class EarsTailCustomizationScreen extends Screen {
                 addRenderableWidget(new CustomSlider(panelLeft, startY + 40, btnWidth, 18, "slider.faradayears.shoulders_scale_z", 0.8f, 1.8f, localData.getShouldersScaleZ(), val -> { localData.setShouldersScaleZ(val); applyLiveUpdate(); }));
             }
 
-            int jumpY = (localData.getGender() == 3) ? topPos + 226 : (localData.getGender() == 2 ? topPos + 84 : (localData.getGender() == 1 ? topPos + 166 : topPos + 24));
+            int jumpY = (localData.getGender() == 2 || localData.getGender() == 3) ? topPos + 84 : topPos + 24;
             /* Pouch prototype intentionally excluded from the public menu.
             addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.body.goto_pouch"), b -> switchTab(5)).bounds(panelLeft, jumpY, btnWidth, 18).build());
             */

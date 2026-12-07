@@ -23,8 +23,7 @@
 * Live synchronized wagging as a traveling wave.
 
 ### 👗 Body & physics
-* 4 figure modes: **0 Neutral, 1 ♀ Female, 2 ♂ Athletic male, 3 ⚧ Combined**.
-* Independent physics for **each half** of the chest (`chestLeft/chestRight`) and hips (`hipsLeft/hipsRight`) — 4 separate inertial bodies with their own spring-damper state, frequencies (`tick*1.15` vs `tick*0.72`) and counter-phase turn inertia.
+* Body modes: neutral or optional shoulders; legacy chest and hips features are disabled.
 * Reduced vertical inertia (bouncy but not floaty), deep horizontal/depth oscillations.
 
 ### 🎨 GUI

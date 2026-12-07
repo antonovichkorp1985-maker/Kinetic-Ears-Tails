@@ -568,7 +568,7 @@ public class TailPhysicsEngine {
     }
 
     private void simulateBodyPhysics(PlayerPhysicsData state, AbstractClientPlayer player, Vec3 playerPos, PlayerEarsTailData data) {
-        if ((data.getGender() != 1 && data.getGender() != 3 && !data.isShowPouch()) || !data.isAnimate()) {
+        if (!data.isShowPouch() || !data.isAnimate()) {
             state.velChestLeftY = state.velChestLeftZ = state.velChestRightY = state.velChestRightZ = 0.0f;
             state.velHipsLeftY = state.velHipsLeftZ = state.velHipsRightY = state.velHipsRightZ = 0.0f;
             state.velPouchY = state.velPouchZ = 0.0f;
@@ -585,7 +585,7 @@ public class TailPhysicsEngine {
         double deltaYaw = Mth.wrapDegrees(player.yBodyRot - state.prevBodyRot);
         float turnInertia = (float) (deltaYaw * 0.09D) * str;
 
-        if (data.getGender() == 1 || data.getGender() == 3) {
+        if (false && (data.getGender() == 1 || data.getGender() == 3)) { // chest/hips physics disabled
             // ★ 1. ФИЗИКА ГРУДИ (Умеренная вертикальная инерция и упругие горизонтальные колебания):
             double chestAngle = player.tickCount * 1.15D;
             float targetCLY = (float) (-vy * 2.4D + Math.sin(chestAngle) * speed * 1.6D + Math.cos(player.tickCount * 0.45D) * 0.1D) * str;
@@ -658,7 +658,7 @@ public class TailPhysicsEngine {
         double rz = sin;
 
         // ★ 1. ВЗАИМНАЯ КОЛЛИЗИЯ И ОГРАНИЧИТЕЛИ (Inter-part boundaries & mutual repulsion):
-        if (data.isShowPouch() && (data.getGender() == 1 || data.getGender() == 3)) {
+        if (false && data.isShowPouch() && (data.getGender() == 1 || data.getGender() == 3)) { // legacy chest collision disabled
             // Мешочек и грудь отталкиваются, если колебания сдвигают их слишком близко друг к другу:
             float minChestY = Math.min(state.chestLeftJiggleY, state.chestRightJiggleY);
             if (state.pouchJiggleY > minChestY - 1.3f) {
@@ -676,7 +676,7 @@ public class TailPhysicsEngine {
         }
 
         // ★ 2. КОЛЛИЗИЯ КАЖДОГО ПОЛУШАРИЯ ГРУДИ С БЛОКАМИ И СТЕНАМИ В МИРЕ:
-        if (data.getGender() == 1 || data.getGender() == 3) {
+        if (false && (data.getGender() == 1 || data.getGender() == 3)) { // legacy chest/hips collision disabled
             double chestHeight = playerPos.y + (player.isCrouching() ? 1.08D : 1.25D) + (data.getChestOffsetY() + state.chestLeftJiggleY) * 0.0625D;
             double clX = playerPos.x + 0.13D * rx + fx * (0.16D + data.getChestScaleZ() * 0.15D + state.chestLeftJiggleZ * 0.04D);
             double clZ = playerPos.z + 0.13D * rz + fz * (0.16D + data.getChestScaleZ() * 0.15D + state.chestLeftJiggleZ * 0.04D);

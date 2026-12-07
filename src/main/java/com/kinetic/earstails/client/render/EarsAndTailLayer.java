@@ -70,7 +70,7 @@ public class EarsAndTailLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
                 // ★ ТЕКСТУРА СКИНА ИГРОКА: используем скин игрока для 100% слияния со скином!
                 VertexConsumer skinBuffer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(player.getSkin().texture()));
                 bodyModel.setupAndRender(poseStack, skinBuffer, packedLight, OverlayTexture.NO_OVERLAY,
-                        data.getGender(), data.isShowChest(), data.isShowHips(), data.isShowShoulders(), data.isShowPouch(),
+                        data.getGender(), false /* chest disabled */, false /* hips disabled */, data.isShowShoulders(), data.isShowPouch(),
                         data.getChestScaleX(), data.getChestScaleY(), data.getChestScaleZ(), data.getChestOffsetY(), data.getChestOffsetZ(),
                         physicsData.smoothChestLeftJiggleY, physicsData.smoothChestLeftJiggleZ, physicsData.smoothChestRightJiggleY, physicsData.smoothChestRightJiggleZ,
                         data.getHipsScaleX(), data.getHipsScaleY(), data.getHipsScaleZ(), data.getHipsOffsetY(), data.getHipsOffsetZ(),

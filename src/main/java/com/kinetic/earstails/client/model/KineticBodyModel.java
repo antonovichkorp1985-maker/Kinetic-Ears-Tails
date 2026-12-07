@@ -128,10 +128,10 @@ public class KineticBodyModel extends Model {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
-        chestLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
-        chestRight.render(poseStack, buffer, packedLight, packedOverlay, color);
-        hipsLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
-        hipsRight.render(poseStack, buffer, packedLight, packedOverlay, color);
+        // chestLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
+        // chestRight.render(poseStack, buffer, packedLight, packedOverlay, color);
+        // hipsLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
+        // hipsRight.render(poseStack, buffer, packedLight, packedOverlay, color);
         shouldersLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
         shouldersRight.render(poseStack, buffer, packedLight, packedOverlay, color);
         pouchFront.render(poseStack, buffer, packedLight, packedOverlay, color);

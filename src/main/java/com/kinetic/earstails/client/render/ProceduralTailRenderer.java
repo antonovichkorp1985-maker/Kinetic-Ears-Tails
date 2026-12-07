@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.kinetic.earstails.capability.PlayerEarsTailData;
+import com.kinetic.earstails.client.FirstPersonBridge;
 import com.kinetic.earstails.physics.TailPhysicsEngine;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -46,7 +47,13 @@ public class ProceduralTailRenderer {
             customTex = false;
             texture = TAIL_TEXTURE;
         }
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(texture));
+        // FirstPerson renders the local player from inside the body. Draw only
+        // outward-facing tail surfaces in that pass, without affecting previews,
+        // third-person rendering, or other players.
+        boolean firstPersonPass = !IS_IN_GUI_PREVIEW && player == Minecraft.getInstance().player
+                && FirstPersonBridge.isRenderingPlayer();
+        VertexConsumer consumer = bufferSource.getBuffer(firstPersonPass
+                ? RenderType.entityCutout(texture) : RenderType.entityCutoutNoCull(texture));
 
         double px = Mth.lerp(partialTick, player.xo, player.getX());
         double py = Mth.lerp(partialTick, player.yo, player.getY());
@@ -88,25 +95,25 @@ public class ProceduralTailRenderer {
 
         if (superVolumetric) {
             renderContinuousSplineLayer(poseStack, consumer, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
-                    0.0D, Vec3.ZERO, 1.28D * puffScale, true, right, spineBaseDir, customTex, sides, subdivisions);
+                    0.0D, Vec3.ZERO, 1.28D * puffScale, true, right, spineBaseDir, customTex, sides, subdivisions, firstPersonPass);
             // ★ 1.3.0: 4 дополнительных объёмных слоя рендерим только вблизи (дальше их не видно):
             if (IS_IN_GUI_PREVIEW || camDistSq < 48.0D * 48.0D) {
                 for (int t = 0; t < 4; t++) {
                     double fanAngleRad = getFanAngleRad(t, 4, data.getTailFanSpread(), true);
                     Vec3 layerOffset = getLayerOffset(t, right, true);
                     renderContinuousSplineLayer(poseStack, consumer, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
-                            fanAngleRad, layerOffset, 0.72D * puffScale, false, right, spineBaseDir, customTex, sides, subdivisions);
+                            fanAngleRad, layerOffset, 0.72D * puffScale, false, right, spineBaseDir, customTex, sides, subdivisions, firstPersonPass);
                 }
             }
         } else if (activeTails == 1) {
             renderContinuousSplineLayer(poseStack, consumer, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
-                    0.0D, Vec3.ZERO, 1.0D * puffScale, false, right, spineBaseDir, customTex, sides, subdivisions);
+                    0.0D, Vec3.ZERO, 1.0D * puffScale, false, right, spineBaseDir, customTex, sides, subdivisions, firstPersonPass);
         } else {
             for (int t = 0; t < activeTails; t++) {
                 TailPhysicsEngine.TailChainInstance inst = physics.tails[t];
                 if (inst.smoothPoints[0] == null) continue;
                 renderContinuousSplineLayer(poseStack, consumer, packedLight, inst, physics.smoothRoot, data, activeSegments,
-                        0.0D, Vec3.ZERO, 1.0D * puffScale, false, right, spineBaseDir, customTex, sides, subdivisions);
+                        0.0D, Vec3.ZERO, 1.0D * puffScale, false, right, spineBaseDir, customTex, sides, subdivisions, firstPersonPass);
             }
         }
 
@@ -117,7 +124,7 @@ public class ProceduralTailRenderer {
                                                     TailPhysicsEngine.TailChainInstance inst, Vec3 smoothRoot, PlayerEarsTailData data,
                                                     int activeSegments, double fanAngleRad, Vec3 layerOffset,
                                                     double radiusMultiplier, boolean core, Vec3 shoulderRight, Vec3 spineBaseDir,
-                                                    boolean customTex, int sides, int subdivisions) {
+                                                    boolean customTex, int sides, int subdivisions, boolean firstPersonPass) {
         int N = activeSegments + 1;
         Vec3[] P = new Vec3[N];
         double tailW = Mth.clamp(data.getTailScaleX(), 0.5D, 2.5D);
@@ -237,16 +244,29 @@ public class ProceduralTailRenderer {
                 int n = (i + 1) % sides;
                 float u0 = i / (float) sides;
                 float u1 = (i + 1) / (float) sides;
+                // Clip whole root-adjacent faces that intersect the body-side plane
+                // in the FirstPerson pass. Do not move the tail or its physics.
+                if (firstPersonPass) {
+                    double backPlane = 0.12D;
+                    if (V[j][i].subtract(smoothRoot).dot(spineBaseDir) < backPlane
+                            || V[j + 1][i].subtract(smoothRoot).dot(spineBaseDir) < backPlane
+                            || V[j + 1][n].subtract(smoothRoot).dot(spineBaseDir) < backPlane
+                            || V[j][n].subtract(smoothRoot).dot(spineBaseDir) < backPlane) continue;
+                }
                 Vec3 normal = V[j][i].subtract(C[j]).add(V[j + 1][n].subtract(C[j])).normalize();
                 quadUV(poseStack, consumer, V[j][i], V[j + 1][i], V[j + 1][n], V[j][n], color[j], packedLight, normal, u0, u1, v0, v1);
             }
         }
 
-        for (int i = 1; i < sides - 1; i++) {
-            tri(poseStack, consumer, V[0][0], V[0][i], V[0][i + 1], color[0], packedLight, T[0].scale(-1));
+        // The root cap sits inside the player's body and can cover the camera
+        // when a first-person body mod renders the local player.
+        if (!firstPersonPass) {
+            for (int i = 1; i < sides - 1; i++) {
+                tri(poseStack, consumer, V[0][0], V[0][i], V[0][i + 1], color[0], packedLight, T[0].scale(-1), 0.0f, i / (float) sides, (i + 1) / (float) sides, vAlongTail(0));
+            }
         }
         for (int i = 1; i < sides - 1; i++) {
-            tri(poseStack, consumer, V[M - 1][0], V[M - 1][i + 1], V[M - 1][i], color[M - 1], packedLight, T[M - 1]);
+            tri(poseStack, consumer, V[M - 1][0], V[M - 1][i + 1], V[M - 1][i], color[M - 1], packedLight, T[M - 1], 0.0f, (i + 1) / (float) sides, i / (float) sides, vAlongTail(1));
         }
     }
 
@@ -332,17 +352,17 @@ public class ProceduralTailRenderer {
     private static void quadUV(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos, Vec3 d,
                                int rgb, int light, Vec3 normal, float u0, float u1, float v0, float v1) {
         vertex(poseStack, c, a, rgb, light, u0, v0, normal);
-        vertex(poseStack, c, b, rgb, light, u1, v0, normal);
+        vertex(poseStack, c, b, rgb, light, u0, v1, normal);
         vertex(poseStack, c, cpos, rgb, light, u1, v1, normal);
-        vertex(poseStack, c, d, rgb, light, u0, v1, normal);
+        vertex(poseStack, c, d, rgb, light, u1, v0, normal);
     }
 
     private static void tri(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos,
-                            int rgb, int light, Vec3 normal) {
-        vertex(poseStack, c, a, rgb, light, 0.0f, 0.0f, normal);
-        vertex(poseStack, c, b, rgb, light, 1.0f, 0.0f, normal);
-        vertex(poseStack, c, cpos, rgb, light, 0.5f, 1.0f, normal);
-        vertex(poseStack, c, cpos, rgb, light, 0.5f, 1.0f, normal);
+                            int rgb, int light, Vec3 normal, float ua, float ub, float uc, float v) {
+        vertex(poseStack, c, a, rgb, light, ua, v, normal);
+        vertex(poseStack, c, b, rgb, light, ub, v, normal);
+        vertex(poseStack, c, cpos, rgb, light, uc, v, normal);
+        vertex(poseStack, c, cpos, rgb, light, uc, v, normal);
     }
 
     private static void vertex(PoseStack poseStack, VertexConsumer c, Vec3 p, int rgb, int light, float u, float v, Vec3 n) {
