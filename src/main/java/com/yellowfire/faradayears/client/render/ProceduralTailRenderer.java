@@ -202,10 +202,10 @@ public class ProceduralTailRenderer {
         }
 
         for (int i = 1; i < SIDES - 1; i++) {
-            tri(poseStack, consumer, V[0][0], V[0][i], V[0][i + 1], color[0], packedLight, T[0].scale(-1));
+            tri(poseStack, consumer, V[0][0], V[0][i], V[0][i + 1], color[0], packedLight, T[0].scale(-1), 0.0f, i / (float) SIDES, (i + 1) / (float) SIDES, 33.0f / 64.0f);
         }
         for (int i = 1; i < SIDES - 1; i++) {
-            tri(poseStack, consumer, V[M - 1][0], V[M - 1][i + 1], V[M - 1][i], color[M - 1], packedLight, T[M - 1]);
+            tri(poseStack, consumer, V[M - 1][0], V[M - 1][i + 1], V[M - 1][i], color[M - 1], packedLight, T[M - 1], 0.0f, (i + 1) / (float) SIDES, i / (float) SIDES, 62.0f / 64.0f);
         }
     }
 
@@ -263,17 +263,17 @@ public class ProceduralTailRenderer {
     private static void quadUV(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos, Vec3 d,
                                int rgb, int light, Vec3 normal, float u0, float u1, float v0, float v1) {
         vertex(poseStack, c, a, rgb, light, u0, v0, normal);
-        vertex(poseStack, c, b, rgb, light, u1, v0, normal);
+        vertex(poseStack, c, b, rgb, light, u0, v1, normal);
         vertex(poseStack, c, cpos, rgb, light, u1, v1, normal);
-        vertex(poseStack, c, d, rgb, light, u0, v1, normal);
+        vertex(poseStack, c, d, rgb, light, u1, v0, normal);
     }
 
     private static void tri(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos,
-                            int rgb, int light, Vec3 normal) {
-        vertex(poseStack, c, a, rgb, light, 0.0f, 0.0f, normal);
-        vertex(poseStack, c, b, rgb, light, 1.0f, 0.0f, normal);
-        vertex(poseStack, c, cpos, rgb, light, 0.5f, 1.0f, normal);
-        vertex(poseStack, c, cpos, rgb, light, 0.5f, 1.0f, normal);
+                            int rgb, int light, Vec3 normal, float ua, float ub, float uc, float v) {
+        vertex(poseStack, c, a, rgb, light, ua, v, normal);
+        vertex(poseStack, c, b, rgb, light, ub, v, normal);
+        vertex(poseStack, c, cpos, rgb, light, uc, v, normal);
+        vertex(poseStack, c, cpos, rgb, light, uc, v, normal);
     }
 
     private static void vertex(PoseStack poseStack, VertexConsumer c, Vec3 p, int rgb, int light, float u, float v, Vec3 n) {

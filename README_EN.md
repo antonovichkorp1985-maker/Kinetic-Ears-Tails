@@ -2,7 +2,7 @@
 
 [🇷🇺 Русская версия](README.md) · [📜 Changelog](CHANGELOG.md) · [🚀 Publishing guide](GITHUB_SETUP.md)
 
-A client/server Minecraft **1.20.1 Forge** mod that adds fully customizable 3D ears, a physics-driven procedural tail, body/figure modifications with independent jiggle physics, a 3D GUI preview and a decorative front belt pouch — all in the style of the **Yellow Fire** YouTube channel character.
+A client/server Minecraft **1.20.1 Forge** mod that adds fully customizable 3D ears, a physics-driven procedural tail, optional shoulder settings, a 3D GUI preview and a decorative front belt pouch — all in the style of the **Yellow Fire** YouTube channel character.
 
 > **License:** MIT — open source, free to use, modify and distribute.
 
@@ -25,11 +25,8 @@ A client/server Minecraft **1.20.1 Forge** mod that adds fully customizable 3D e
 * Live synchronized wagging as a traveling wave.
 
 ### 👗 Body & physics
-* 4 figure modes: **0 Neutral, 1 ♀ Female, 2 ♂ Athletic male, 3 ⚧ Combined**.
-* Independent physics for **each half** of the chest (`chestLeft/chestRight`) and hips (`hipsLeft/hipsRight`) — 4 separate inertial bodies with their own spring-damper state, frequencies (`tick*1.15` vs `tick*0.72`) and counter-phase turn inertia.
-* True **3D world collisions (AABB)** for chest, hips and pouch — squash against walls, fences, columns; pouch/chest mutual repulsion.
+* Body modes: neutral or optional shoulders; legacy chest and hips features are disabled.
 * Reduced vertical inertia (bouncy but not floaty), deep horizontal/depth oscillations.
-* 100% skin-blended rendering (`player.getSkinTextureLocation()`): chest reads `texOffs(20,20)`, hips/pants `texOffs(8,20)`, pouch `texOffs(20,28)` — seamless continuation of the player's skin.
 
 ### 🎒 Belt pouch
 * Decorative front belt pouch with its own jiggle physics.

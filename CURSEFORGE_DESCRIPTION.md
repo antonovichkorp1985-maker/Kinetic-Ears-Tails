@@ -8,7 +8,7 @@
 
 **Faraday Ears & Tail — Customizable 3D Ears, Physics Tail, Body Modifier & Belt Pouch**
 
-A Minecraft 1.20.1 Forge mod that lets you become the fluffy Faraday! Fully customizable 3D ears, a living physics-driven tail, body figure modifications with independent jiggle physics, a 3D GUI preview and a decorative front belt pouch.
+A Minecraft 1.20.1 Forge mod that lets you become the fluffy Faraday! Fully customizable 3D ears, a living physics-driven tail, optional shoulder settings, a 3D GUI preview and a decorative front belt pouch.
 
 **EARS 🐱**
 - 5 anatomical shapes: Faraday (with tufts), Kitsune, Cat, Wolf, Rabbit, Bear
@@ -25,9 +25,6 @@ A Minecraft 1.20.1 Forge mod that lets you become the fluffy Faraday! Fully cust
 - F3+B hitbox chains for every tail
 
 **BODY 👗**
-- 4 figure modes: Neutral / Female / Athletic Male / Combined
-- Independent physics for each chest and hip half — 4 separate inertial bodies
-- True 3D world collisions: chest, hips and pouch squash against walls and blocks
 - 100% skin-blended rendering — parts seamlessly continue the player's skin texture
 
 **POUCH 🎒**
@@ -50,7 +47,7 @@ Open source (MIT) — GitHub: https://github.com/yellowfire/faradayears
 
 **Faraday Ears & Tail — настраиваемые ушки, физический хвост, фигура и мешочек**
 
-Мод для Minecraft 1.20.1 Forge, который превращает вас в пушистого Фарадея! Объёмные настраиваемые ушки, живой хвост с физикой, модификация фигуры с независимой jiggle-физикой для каждой половины груди и бёдер, 3D-предпросмотр в GUI и декоративный поясной мешочек.
+Мод для Minecraft 1.20.1 Forge, который превращает вас в пушистого Фарадея! Объёмные настраиваемые ушки, живой хвост с физикой, настройки плеч, 3D-предпросмотр в GUI и декоративный поясной мешочек.
 
 - 5 форм ушек: Фарадей (с кисточками), Кицунэ, Котик, Волк, Кролик, Медведь
 - Настоящий 3D-объём: U-образные чаши с полостью и пушистой шерстью внутри
@@ -58,8 +55,6 @@ Open source (MIT) — GitHub: https://github.com/yellowfire/faradayears
 - Асинхронная коллизия ушек с потолками (3 стадии прижима)
 - Гибридный Verlet + PBD движок хвоста с постоянной гравитацией
 - 1–6 сегментов, до 9 независимых хвостов, синхронное виляние волной
-- 4 режима фигуры, независимая физика каждого полушария груди и попы
-- Настоящие 3D-коллизии груди, попы и мешочка с блоками мира
 - 100% слияние со скином игрока
 - GUI по клавише V (или G): орбитальная камера, пресеты, рисование текстуры
 - Синхронизация в мультиплеере
