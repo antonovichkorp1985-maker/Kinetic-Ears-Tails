@@ -130,10 +130,10 @@ public class FaradayBodyModel extends Model {
 
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        chestLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        chestRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        hipsLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        hipsRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        // chestLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        // chestRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        // hipsLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        // hipsRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         shouldersLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         shouldersRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         pouchFront.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
