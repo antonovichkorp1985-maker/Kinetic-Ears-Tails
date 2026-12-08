@@ -22,15 +22,11 @@
 * Up to **9 independent tails** (Kitsune mode), each with its own `F3+B` hitbox chain.
 * Live synchronized wagging as a traveling wave.
 
-### 👗 Body & physics
-* Body modes: neutral or optional shoulders; legacy chest and hips features are disabled.
-* Reduced vertical inertia (bouncy but not floaty), deep horizontal/depth oscillations.
-
 ### 🎨 GUI
 * **Orbit camera 3D preview:** LMB-drag rotate, RMB/scroll zoom, MMB/Shift+LMB pan.
 * Presets: Ember Tuft, Ribbon Cat, Fox/Cat, Wolf and Rabbit.
 * Pixel-art texture painting right inside the GUI.
-* Network sync — other players see your ears/tail/body (multiplayer!).
+* Network sync — other players see your ears and tails (multiplayer!).
 
 ---
 
@@ -70,7 +66,7 @@ src/main/java/com/kinetic/earstails/
 │   └── render/                    # EarsAndTailLayer, ProceduralTailRenderer
 ├── network/                       # ModPacketHandler, SyncEarsTailPacket
 └── physics/
-    ├── TailPhysicsEngine.java     # Verlet+PBD rope, body jiggle, world collisions
+    ├── TailPhysicsEngine.java     # Verlet+PBD rope and world collisions
     └── core/                      # PhysicsChain, PhysicsParticle, PhysicsWorldCollider
 ```
 

@@ -132,8 +132,8 @@ public class KineticBodyModel extends Model {
         // chestRight.render(poseStack, buffer, packedLight, packedOverlay, color);
         // hipsLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
         // hipsRight.render(poseStack, buffer, packedLight, packedOverlay, color);
-        shouldersLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
-        shouldersRight.render(poseStack, buffer, packedLight, packedOverlay, color);
-        pouchFront.render(poseStack, buffer, packedLight, packedOverlay, color);
+        // shouldersLeft.render(poseStack, buffer, packedLight, packedOverlay, color);
+        // shouldersRight.render(poseStack, buffer, packedLight, packedOverlay, color);
+        // pouchFront.render(poseStack, buffer, packedLight, packedOverlay, color);
     }
 }

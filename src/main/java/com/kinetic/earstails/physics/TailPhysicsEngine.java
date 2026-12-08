@@ -355,7 +355,8 @@ public class TailPhysicsEngine {
 
             state.root = root;
             simulateEars(state, player, playerPos, deltaHeadYaw);
-            simulateBodyPhysics(state, player, playerPos, data);
+            // Legacy body/pouch physics disabled; keep saved fields intact.
+            // simulateBodyPhysics(state, player, playerPos, data);
 
             state.prevPlayerPos = playerPos;
             state.prevBodyRot = player.yBodyRot;

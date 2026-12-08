@@ -64,7 +64,7 @@ public class EarsAndTailLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
             TailPhysicsEngine.PlayerPhysicsData physicsData = TailPhysicsEngine.INSTANCE.getOrData(player);
 
             // ================== ФИГУРА, ГЕНДЕР И МЕШОЧЕК (Сливается со скином!) ==================
-            if (data.getGender() > 0 || data.isShowPouch()) {
+            if (false && (data.getGender() > 0 || data.isShowPouch())) { // All legacy body rendering disabled
                 poseStack.pushPose();
                 getParentModel().body.translateAndRotate(poseStack);
                 // ★ ТЕКСТУРА СКИНА ИГРОКА: используем скин игрока для 100% слияния со скином!
