@@ -134,8 +134,8 @@ public class FaradayBodyModel extends Model {
         // chestRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         // hipsLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
         // hipsRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        shouldersLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        shouldersRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        pouchFront.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        // shouldersLeft.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        // shouldersRight.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+        // pouchFront.render(poseStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }

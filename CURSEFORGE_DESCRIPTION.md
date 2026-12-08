@@ -8,7 +8,7 @@
 
 **Faraday Ears & Tail — Customizable 3D Ears, Physics Tail, Body Modifier & Belt Pouch**
 
-A Minecraft 1.20.1 Forge mod that lets you become the fluffy Faraday! Fully customizable 3D ears, a living physics-driven tail, optional shoulder settings, a 3D GUI preview and a decorative front belt pouch.
+A Minecraft 1.20.1 Forge mod that lets you become the fluffy Faraday! Fully customizable 3D ears, a living physics-driven tail, a 3D GUI preview.
 
 **EARS 🐱**
 - 5 anatomical shapes: Faraday (with tufts), Kitsune, Cat, Wolf, Rabbit, Bear
@@ -47,7 +47,7 @@ Open source (MIT) — GitHub: https://github.com/yellowfire/faradayears
 
 **Faraday Ears & Tail — настраиваемые ушки, физический хвост, фигура и мешочек**
 
-Мод для Minecraft 1.20.1 Forge, который превращает вас в пушистого Фарадея! Объёмные настраиваемые ушки, живой хвост с физикой, настройки плеч, 3D-предпросмотр в GUI и декоративный поясной мешочек.
+Мод для Minecraft 1.20.1 Forge, который превращает вас в пушистого Фарадея! Объёмные настраиваемые ушки, живой хвост с физикой, 3D-предпросмотр в GUI.
 
 - 5 форм ушек: Фарадей (с кисточками), Кицунэ, Котик, Волк, Кролик, Медведь
 - Настоящий 3D-объём: U-образные чаши с полостью и пушистой шерстью внутри
