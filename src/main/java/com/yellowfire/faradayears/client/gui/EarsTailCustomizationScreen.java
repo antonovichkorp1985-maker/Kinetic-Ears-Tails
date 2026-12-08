@@ -66,9 +66,10 @@ public class EarsTailCustomizationScreen extends Screen {
         addRenderableWidget(new Button(panelLeft - 18, 16, 42, 20, Texts.tc("gui.faradayears.tab.presets"), b -> switchTab(0)));
         addRenderableWidget(new Button(panelLeft + 26, 16, 38, 20, Texts.tc("gui.faradayears.tab.ears"), b -> switchTab(1)));
         addRenderableWidget(new Button(panelLeft + 66, 16, 42, 20, Texts.tc("gui.faradayears.tab.tail"), b -> switchTab(2)));
-        addRenderableWidget(new Button(panelLeft + 110, 16, 46, 20, Texts.tc("gui.faradayears.tab.body"), b -> switchTab(4)));
+        // Body customization is disabled; retained legacy code is not exposed.
+        // addRenderableWidget(new Button(panelLeft + 110, 16, 46, 20, Texts.tc("gui.faradayears.tab.body"), b -> switchTab(4)));
 // PROTOTYPE DISABLED:         addRenderableWidget(new Button(panelLeft + 158, 16, 50, 20, Texts.tc("gui.faradayears.tab.pouch"), b -> switchTab(5)));
-        addRenderableWidget(new Button(panelLeft + 160, 16, 48, 20, Texts.tc("gui.faradayears.tab.texture"), b -> switchTab(3)));
+        addRenderableWidget(new Button(panelLeft + 110, 16, 48, 20, Texts.tc("gui.faradayears.tab.texture"), b -> switchTab(3)));
 
         if (activeTab == 0) {
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 22, Texts.tc("gui.faradayears.preset.faraday"), b -> {
@@ -197,7 +198,7 @@ public class EarsTailCustomizationScreen extends Screen {
             addRenderableWidget(new Button(panelLeft + 106, topPos + 86, 88, 18, Texts.tc("gui.faradayears.color.gold"), b -> canvasWidget.setCurrentColor(0xF1C40F)));
             addRenderableWidget(new Button(panelLeft + 106, topPos + 106, 88, 18, Texts.tc("gui.faradayears.color.red"), b -> canvasWidget.setCurrentColor(0xC44D14)));
             addRenderableWidget(new Button(panelLeft + 106, topPos + 126, 88, 18, Texts.tc("gui.faradayears.color.white"), b -> canvasWidget.setCurrentColor(0xFFFFFF)));
-        } else if (activeTab == 4) {
+        } else if (false && activeTab == 4) { // Legacy body tab disabled
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.body.gender", getGenderName(localData.getGender() == 3 ? 2 : localData.getGender() == 1 ? 0 : localData.getGender()))), b -> {
                 localData.setGender((localData.getGender() == 2 || localData.getGender() == 3) ? 0 : 2);
                 applyLiveUpdate();
@@ -248,7 +249,7 @@ public class EarsTailCustomizationScreen extends Screen {
                 applyLiveUpdate();
                 requestWidgetRebuild();
             }));
-        } else if (activeTab == 5) {
+        } else if (false && activeTab == 5) { // Legacy pouch tab disabled
             addRenderableWidget(new Button(panelLeft, topPos, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.pouch.show", (localData.isShowPouch() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
                 localData.setShowPouch(!localData.isShowPouch());
                 b.setMessage(Component.literal(Texts.tr("gui.faradayears.pouch.show", (localData.isShowPouch() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))));
