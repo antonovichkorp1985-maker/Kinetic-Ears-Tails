@@ -1,14 +1,14 @@
 modLoader="javafml"
 loaderVersion="[43,)"
 license="MIT"
-issueTrackerURL="https://github.com/yellowfire/faradayears/issues"
+issueTrackerURL="https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/issues"
 
 [[mods]]
 modId="faradayears"
-version="2.2.0"
+version="2.2.1"
 displayName="Kinetic Ears & Tails"
-displayURL="https://github.com/antonovichkorp1985-maker/faradayears"
-authors="Kinetic Ears & Tails contributors"
+displayURL="https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails"
+authors="ChemistryCat"
 description='''
 Мод для Minecraft 1.19.2 Forge, добавляющий настраиваемые ушки и пушистый хвостик с оригинальными настраиваемыми формами!
 Особенности:

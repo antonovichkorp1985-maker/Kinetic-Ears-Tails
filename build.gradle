@@ -57,11 +57,11 @@ jar {
     manifest {
         attributes([
             "Specification-Title": "faradayears",
-            "Specification-Vendor": "Kinetic Ears & Tails contributors",
+            "Specification-Vendor": "ChemistryCat",
             "Specification-Version": "1",
             "Implementation-Title": project.name,
             "Implementation-Version": project.jar.archiveVersion,
-            "Implementation-Vendor": "Kinetic Ears & Tails contributors",
+            "Implementation-Vendor": "ChemistryCat",
             "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
