@@ -5,10 +5,10 @@ issueTrackerURL="https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/
 
 [[mods]]
 modId="faradayears"
-version="2.2.0"
+version="2.2.1"
 displayName="Kinetic Ears & Tails"
 displayURL="https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails"
-authors="Kinetic Ears & Tails contributors"
+authors="ChemistryCat"
 description='''Kinetic Ears & Tails adds customizable 3D ears and physically simulated tails. It includes realistic and classic physics modes, terrain-aware collisions, an in-game 3D preview, presets, appearance controls, and multiplayer synchronization. The realistic mode derives its shape from gravity, inertia, constraints, limited support and collisions instead of a fixed S-curve or forced raised arc.'''
 
 
