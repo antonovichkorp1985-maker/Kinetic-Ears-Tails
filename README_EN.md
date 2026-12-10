@@ -43,6 +43,10 @@ A client/server Minecraft **1.19.2 Forge** mod that adds fully customizable 3D e
 2. Copy `FaradayEarsMod-1.19.2-1.0.0.jar` into your `.minecraft/mods/` folder.
 3. Launch, press **V** (or **G**) in-game to open the customization GUI.
 
+## 💬 Discord
+
+Discussion, support and announcements: https://discord.gg/8aaGuc8gt8
+
 ## 🛠️ Building from source
 Windows:
 ```powershell
