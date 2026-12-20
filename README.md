@@ -1,44 +1,58 @@
-# 🦊 Kinetic Ears & Tails (Independent Cosmetic Mod)
+<div align="center">
 
-## ✨ Порт для Minecraft 1.19.2 + Forge 43.4.0+
+# 🦊 Kinetic Ears & Tails
 
-Независимый косметический мод с настраиваемыми 3D-ушами, физическими хвостами и редактором текстур для **Minecraft 1.19.2 (Forge 43.4.0+, Java 17)**!
+**Independent cosmetic mod for Minecraft — customizable 3D fox/cat ears, spine/muscle physics-driven tails, live 3D editor & multiplayer sync**
 
-> Другие версии: **1.21.1 (NeoForge 21.1.x)** — ветка `1.21.1-neoforge`, **1.20.1 (Forge 47.x)** — ветка `1.20.1-forge`.
+[![Language: English](https://img.shields.io/badge/Language-English-2ea44f?style=for-the-badge)](README.md)
+[![Язык: Русский](https://img.shields.io/badge/Язык-Русский-0969da?style=for-the-badge)](README.ru.md)
 
----
+[![CurseForge](https://img.shields.io/badge/CurseForge-Kinetic%20Ears%20%26%20Tails-f16436?style=flat-square&logo=curseforge)](https://www.curseforge.com/minecraft/mc-mods/kinetic-ears-tails)
+[![GitHub Release](https://img.shields.io/github/v/release/antonovichkorp1985-maker/Kinetic-Ears-Tails?style=flat-square&color=blue)](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/releases/latest)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1%20%7C%201.20.1%20%7C%201.19.2-orange?style=flat-square)](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/releases/latest)
+[![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/8aaGuc8gt8)
+[![X](https://img.shields.io/badge/X-@leonid__vol32981-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/leonid_vol32981)
+[![YouTube](https://img.shields.io/badge/YouTube-ChemistryCat-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@chemistrycat08414)
 
-## 🎮 Возможности
+*Author: **ChemistryCat** · Latest Release: **v2.2.1** (`v2.3` layered fur & sound-reactive ears in development)*
 
-- **3D-ушки** (5 форм: уши с кисточками, кошачьи, лисьи, заячьи, медвежьи) с независимой физикой (ухо пригибается в низких помещениях и от стен!)
-- **Физический хвост** (Verlet + PBD): 1–9 хвостов веером + ★ супер-объёмный плюшевый хвост и ✨ девятихвостая Кицунэ
-  - **⚙ 2 режима физики** (переключаются кнопкой во вкладке «Хвост»): **Классика** — свободная Verlet/PBD-цепь, стелющаяся по земле; **Реалистичная** — продолжение позвоночника с угловыми пределами позвонков, распределённой массой тканей и ограниченными мышечными моментами без предписанной S-кривой
-  - Постоянная гравитация (`-0.070` на земле / `-0.060` в воздухе) и настоящие коллизии с блоками (F3+B — зелёные хитбоксы!)
-- **🎨 Кастомная текстура 64×64** (вкладка «Текстура»): единый лист ушек и хвоста, пиксельный редактор прямо в GUI с live-превью, загрузка `kinetic_custom.png` из папки игры, шаблон `kinetic_template.png`, ластик с прозрачностью (cutout)
-  - 🏷 **«Поверхностный слой»-подсказка**: полупрозрачные подписи зон прямо на канвасе — какая область красит уши, какая хвост (верх = корень, низ = кончик), столбцы ушек подписаны формами
-  - Индикатор текущего цвета и работающий ПКМ-ластик
-- Настройки тела и мешочка отключены; мод сосредоточен на ушах и хвосте.
-- **GUI кастомизации** по клавише **V** с 3D-предпросмотром (ЛКМ — вращение, ПКМ — наклон/зум, СКМ — сдвиг)
-- **Пиксельный редактор текстуры** прямо в GUI + шаблон `kinetic_template.png` (64×64)
-- **Мультиплеер**: настройки синхронизируются между игроками, сохраняются за персонажем (переживают смерть)
+</div>
 
 ---
 
-## 📦 Установка (для игроков)
+## Supported Minecraft Versions
 
-1. Установи **Minecraft 1.19.2**
-2. Установи **Forge 43.4.0+** (https://files.minecraftforge.net)
-3. Скачай `KineticEarsTails-1.19.2-2.1.3.jar`
-4. Положи jar в папку `.minecraft/mods/`
-5. Запусти профиль Forge, нажми **V** в игре
+| Minecraft | Mod Loader | Branch | Java |
+|---|---|---|---|
+| **1.21.1** | NeoForge 21.1.x | `1.21.1-neoforge` | 21 |
+| **1.20.1** | Forge 47.x | `1.20.1-forge` | 17 |
+| **1.19.2** | Forge 43.4.0+ | `main` | 17 |
 
-## 💬 Дискорд
+---
 
-Обсуждение, поддержка и анонсы: https://discord.gg/8aaGuc8gt8
+## Features
 
-## 🔧 Сборка (для разработчиков)
+- **3D Ears (5 shapes):** Tufted, Cat, Fox, Rabbit, and Bear — with independent physical ear folding against low ceilings and walls.
+- **Physics-Driven Tail (Verlet + PBD):** 1–9 fan-arranged tails, including ★ Super-Volumetric Plush and ✨ Nine-Tailed Kitsune modes.
+  - **2 Physics Modes** (toggleable in the Tail tab): **Classic** (free Verlet/PBD chain resting on the ground) and **Realistic** (biomechanical spine continuation with vertebral angular limits, distributed tissue mass, and bounded muscle torques).
+  - Real gravity and block collisions (visible with `F3+B` hitboxes).
+- **Live 3D Customization GUI (`V` key):** interactive 3D preview (`LMB` rotate, `RMB` tilt/zoom, `MMB` pan) with sliders for scale, tilt, span, and presets.
+- **In-Game 64×64 Pixel Texture Editor:** paint ears and tail directly inside Minecraft with live preview, transparent cutout eraser, labeled UV overlay guide, `kinetic_template.png` export, and custom `kinetic_custom.png` loading.
+- **Multiplayer Sync:** player settings automatically synchronize across all players and persist through death.
 
-Требуется **JDK 17**.
+> **In active `v2.3` development:** moving from smooth tails to layered 3D fur shells + ears that react to nearby sounds.
+
+---
+
+## Installation
+
+1. Download the `.jar` matching your Minecraft version from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/kinetic-ears-tails) or [GitHub Releases](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/releases/latest).
+2. Place the `.jar` into your `mods/` folder.
+3. Launch Minecraft and press **V** in-game to open the 3D customization screen.
+
+---
+
+## Building from Source
 
 ```bash
 # Windows
@@ -48,19 +62,8 @@
 ./gradlew build
 ```
 
-Готовый jar появится в `build/libs/KineticEarsTails-1.19.2-2.1.3.jar`.
+---
 
-## 🧱 Технологии
+## License
 
-| | 1.21.1 (NeoForge) | 1.19.2 (эта ветка) |
-|---|---|---|
-| Загрузчик | NeoForge 21.1.x | **Forge** |
-| Java | 21 | **17** |
-| Сеть | CustomPacketPayload / StreamCodec | **SimpleChannel** |
-| Данные игрока | Data Attachments | **Capabilities** |
-| GUI | GuiGraphics | **PoseStack** |
-| Сборка | ModDevGradle 2.x | **ForgeGradle** |
-
-## 📜 Лицензия
-
-MIT — см. [LICENSE](LICENSE).
+**MIT License** — see [LICENSE](LICENSE).
