@@ -37,7 +37,7 @@
   - **2 Physics Modes** (toggleable in the Tail tab): **Classic** (free Verlet/PBD chain resting on the ground) and **Realistic** (biomechanical spine continuation with vertebral angular limits, distributed tissue mass, and bounded muscle torques).
   - Real gravity and block collisions (visible with `F3+B` hitboxes).
 - **Live 3D Customization GUI (`V` key):** interactive 3D preview (`LMB` rotate, `RMB` tilt/zoom, `MMB` pan) with sliders for scale, tilt, span, and presets.
-- **In-Game 64×64 Pixel Texture Editor:** paint ears and tail directly inside Minecraft with live preview, transparent cutout eraser, labeled UV overlay guide, `kinetic_template.png` export, and custom `kinetic_custom.png` loading.
+- **Custom 64×64 Textures *(Experimental / WIP)*:** early in-game pixel editor & `kinetic_custom.png` / `kinetic_template.png` support are currently **under active rework** (UV layout and texture editing do not work reliably yet and are being rebuilt alongside the `v2.3` fur overhaul).
 - **Multiplayer Sync:** player settings automatically synchronize across all players and persist through death.
 
 > **In active `v2.3` development:** moving from smooth tails to layered 3D fur shells + ears that react to nearby sounds.
