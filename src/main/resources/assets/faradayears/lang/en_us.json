@@ -131,5 +131,11 @@
   "gui.faradayears.color.picker": "Color picker",
   "gui.faradayears.canvas.uv.around": "Around tail →",
   "gui.faradayears.extra.swing.axis": "Swing axis: %s",
-  "gui.faradayears.behavior.custom": "Custom wag"
+  "gui.faradayears.behavior.custom": "Custom wag",
+  "gui.faradayears.fur.button": "3D Fur settings",
+  "gui.faradayears.fur.title": "3D Fur — this client",
+  "gui.faradayears.fur.enabled": "3D fur: %s",
+  "gui.faradayears.fur.density": "Fur density: %s%%",
+  "gui.faradayears.fur.depth": "Depth write: %s",
+  "gui.faradayears.fur.late": "Late fur pass: %s"
 }

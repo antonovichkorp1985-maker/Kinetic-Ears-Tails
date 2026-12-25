@@ -131,5 +131,11 @@
   "gui.faradayears.color.picker": "Farbauswahl",
   "gui.faradayears.canvas.uv.around": "Um den Schwanz herum →",
   "gui.faradayears.extra.swing.axis": "Schwungachse: %s",
-  "gui.faradayears.behavior.custom": "Eigenes Wedeln"
+  "gui.faradayears.behavior.custom": "Eigenes Wedeln",
+  "gui.faradayears.fur.button": "Fell-Einstellungen",
+  "gui.faradayears.fur.title": "3D-Fell – nur dieser Client",
+  "gui.faradayears.fur.enabled": "3D-Fell: %s",
+  "gui.faradayears.fur.density": "Felldichte: %s%%",
+  "gui.faradayears.fur.depth": "Tiefenschreiben: %s",
+  "gui.faradayears.fur.late": "Später Fell-Renderpass: %s"
 }

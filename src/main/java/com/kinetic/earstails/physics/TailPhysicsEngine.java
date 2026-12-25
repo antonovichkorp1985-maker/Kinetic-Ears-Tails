@@ -1,6 +1,7 @@
 package com.kinetic.earstails.physics;
 
 import com.kinetic.earstails.client.WindBridge;
+import com.kinetic.earstails.client.EarSoundAttention;
 import com.kinetic.earstails.ModAttachments;
 import com.kinetic.earstails.capability.PlayerEarsTailData;
 import com.kinetic.earstails.client.render.ProceduralTailRenderer;
@@ -55,6 +56,10 @@ public class TailPhysicsEngine {
 
         public Vec3 root = Vec3.ZERO, prevRoot = Vec3.ZERO, smoothRoot = Vec3.ZERO;
         public Vec3 prevPlayerPos = Vec3.ZERO;
+
+        public float earSoundYaw, prevEarSoundYaw, smoothEarSoundYaw;
+        private float earSoundTarget;
+        private int earSoundHold;
 
         public float leftEarPitch, prevLeftEarPitch, smoothLeftEarPitch;
         public float leftEarRoll, prevLeftEarRoll, smoothLeftEarRoll;
@@ -134,6 +139,14 @@ public class TailPhysicsEngine {
 
         PlayerPhysicsData state = getOrData(player);
         state.prevRoot = state.root;
+        state.prevEarSoundYaw = state.earSoundYaw;
+        float soundYaw = EarSoundAttention.takeYaw(player);
+        if (Float.isFinite(soundYaw) && state.earSoundHold <= 0) {
+            state.earSoundTarget = soundYaw;
+            state.earSoundHold = 18;
+        }
+        if (state.earSoundHold > 0) state.earSoundHold--; else state.earSoundTarget = 0;
+        state.earSoundYaw += (state.earSoundTarget - state.earSoundYaw) * 0.16f;
         state.prevLeftEarPitch = state.leftEarPitch;
         state.prevLeftEarRoll = state.leftEarRoll;
         state.prevRightEarPitch = state.rightEarPitch;
@@ -538,6 +551,10 @@ public class TailPhysicsEngine {
         float gravityTilt = player.onGround() ? 3.0f : 5.0f;
         float baseTargetPitch = gravityTilt - (float) (horizontalSpeed * 22.0D) + (float) (vy * 18.0D);
         float baseTargetRoll = -deltaHeadYaw * 0.45f;
+        // A short injury response; collision adjustments below retain precedence.
+        float hurtFold = player.hurtTime > 0 ? 28.0f : 0.0f;
+        baseTargetPitch += hurtFold;
+
 
         float targetLeftPitch = baseTargetPitch;
         float targetLeftRoll = baseTargetRoll;
@@ -811,6 +828,7 @@ public class TailPhysicsEngine {
                 inst.smoothPoints[i] = lerpVec(partialTick, prev, cur);
             }
         }
+        state.smoothEarSoundYaw = Mth.lerp(partialTick, state.prevEarSoundYaw, state.earSoundYaw);
         state.smoothLeftEarPitch = Mth.lerp(partialTick, state.prevLeftEarPitch, state.leftEarPitch);
         state.smoothLeftEarRoll = Mth.lerp(partialTick, state.prevLeftEarRoll, state.leftEarRoll);
         state.smoothRightEarPitch = Mth.lerp(partialTick, state.prevRightEarPitch, state.rightEarPitch);

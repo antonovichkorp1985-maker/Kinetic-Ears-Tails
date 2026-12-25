@@ -6,6 +6,7 @@ import com.kinetic.earstails.client.model.KineticBodyModel;
 import com.kinetic.earstails.client.model.KineticEarsModel;
 import com.kinetic.earstails.client.model.KineticTailModel;
 import com.kinetic.earstails.physics.TailPhysicsEngine;
+import com.kinetic.earstails.client.FurClientOptions;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -93,10 +94,10 @@ public class EarsAndTailLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
                 earsModel.setupCustomRotations(
                         data.getEarShape(),
                         data.getEarRotX() + physicsData.smoothLeftEarPitch,
-                        data.getEarRotY(),
+                        data.getEarRotY() + physicsData.smoothEarSoundYaw,
                         data.getEarRotZ() + physicsData.smoothLeftEarRoll,
                         data.getEarRotX() + physicsData.smoothRightEarPitch,
-                        data.getEarRotY(),
+                        data.getEarRotY() - physicsData.smoothEarSoundYaw,
                         data.getEarRotZ() + physicsData.smoothRightEarRoll,
                         data.getEarScaleX(), data.getEarScaleY(), data.getEarScaleZ()
                 );
@@ -106,7 +107,23 @@ public class EarsAndTailLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
                 // раньше зона ушек в редакторе просто не была видна на модели:
                 int earOuterColor = customTex ? 0xFFFFFF : data.getEarColorPrimary();
                 int earInnerColor = customTex ? 0xFFFFFF : data.getEarColorSecondary();
+                if (customTex) {
                 earsModel.renderWithColorsAndShape(data.getEarShape(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, earOuterColor, earInnerColor);
+                } else {
+                    VertexConsumer naturalBuffer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(ResourceLocation.fromNamespaceAndPath("faradayears", "textures/entity/natural_ears_white.png")));
+                    double earCamDistanceSq = player.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+                    int earFurDetail = (ProceduralTailRenderer.IS_IN_GUI_PREVIEW || earCamDistanceSq < 24.0D * 24.0D) ? 1200
+                            : (earCamDistanceSq < 48.0D * 48.0D ? 200 : 24);
+                    earFurDetail = FurClientOptions.drawFur() ? (int)Math.round(earFurDetail * FurClientOptions.density() / 100.0D) : 0;
+                    NaturalEarRenderer.render(poseStack, naturalBuffer, packedLight, data, physicsData, 0, false);
+                    final int detail=earFurDetail;
+                    if (detail>0) {
+                        java.util.function.BiConsumer<PoseStack,MultiBufferSource> drawEars=(ps,bs) ->
+                                NaturalEarRenderer.render(ps, bs.getBuffer(FurRenderTypes.get()), packedLight, data, physicsData, detail, true);
+                        if (!LateFurQueue.submit(poseStack,drawEars)) drawEars.accept(poseStack,bufferSource);
+                    }
+                    if (data.getEarShape() == 1) earsModel.renderRibbonOnly(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull(texture)), packedLight, OverlayTexture.NO_OVERLAY);
+                }
 
                 poseStack.popPose();
             }

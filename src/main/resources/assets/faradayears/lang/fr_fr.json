@@ -131,5 +131,11 @@
   "gui.faradayears.color.picker": "Sélecteur de couleur",
   "gui.faradayears.canvas.uv.around": "Autour de la queue →",
   "gui.faradayears.extra.swing.axis": "Axe de balancement : %s",
-  "gui.faradayears.behavior.custom": "Balancement personnalisé"
+  "gui.faradayears.behavior.custom": "Balancement personnalisé",
+  "gui.faradayears.fur.button": "Réglages fourrure",
+  "gui.faradayears.fur.title": "Fourrure 3D — ce client",
+  "gui.faradayears.fur.enabled": "Fourrure 3D : %s",
+  "gui.faradayears.fur.density": "Densité : %s%%",
+  "gui.faradayears.fur.depth": "Écriture profondeur : %s",
+  "gui.faradayears.fur.late": "Fourrure en passe tardive : %s"
 }

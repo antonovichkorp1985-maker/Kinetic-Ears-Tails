@@ -131,5 +131,11 @@
   "gui.faradayears.color.picker": "Выбор цвета",
   "gui.faradayears.canvas.uv.around": "Вокруг хвоста →",
   "gui.faradayears.extra.swing.axis": "Ось махания: %s",
-  "gui.faradayears.behavior.custom": "Настраиваемое виляние"
+  "gui.faradayears.behavior.custom": "Настраиваемое виляние",
+  "gui.faradayears.fur.button": "Настройки меха",
+  "gui.faradayears.fur.title": "3D-мех — только у вас",
+  "gui.faradayears.fur.enabled": "3D-мех: %s",
+  "gui.faradayears.fur.density": "Густота меха: %s%%",
+  "gui.faradayears.fur.depth": "Запись глубины: %s",
+  "gui.faradayears.fur.late": "Поздний рендер меха: %s"
 }

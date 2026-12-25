@@ -69,6 +69,33 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onFurRenderStage(net.neoforged.neoforge.client.event.RenderLevelStageEvent event) {
+            if (event.getStage()==net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) com.kinetic.earstails.client.render.LateFurQueue.beginFrame();
+            else if (event.getStage()==net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL) {
+                // LevelRenderer has already popped the camera model-view transform.
+                org.joml.Matrix4fStack modelView=com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+                modelView.pushMatrix();
+                try {
+                    modelView.mul(event.getModelViewMatrix());
+                    com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+                    com.kinetic.earstails.client.render.LateFurQueue.flush();
+                } finally {
+                    modelView.popMatrix();
+                    com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+                }
+            }
+        }
+
+        @SubscribeEvent
+        public static void onWorldSound(net.neoforged.neoforge.client.event.sound.PlaySoundSourceEvent event) {
+            try {
+                EarSoundAttention.capture(event.getSound());
+            } catch (RuntimeException ignored) {
+                // Cosmetic listeners must not break audio playback.
+            }
+        }
+
+        @SubscribeEvent
         public static void onKeyInput(InputEvent.Key event) {
             if (OPEN_GUI_KEY != null && OPEN_GUI_KEY.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();
