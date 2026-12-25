@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.yellowfire.faradayears.capability.PlayerEarsTailData;
 import com.yellowfire.faradayears.physics.TailPhysicsEngine;
+import com.yellowfire.faradayears.client.FurClientOptions;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -33,7 +34,7 @@ public class ProceduralTailRenderer {
                               float partialTick) {
         if (physics == null || physics.smoothRoot == null || physics.tails[0].smoothPoints[0] == null) return;
 
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(TAIL_TEXTURE));
+        RenderType tailRenderType = RenderType.entityCutoutNoCull(TAIL_TEXTURE);
 
         double px = Mth.lerp(partialTick, player.xo, player.getX());
         double py = Mth.lerp(partialTick, player.yo, player.getY());
@@ -57,38 +58,43 @@ public class ProceduralTailRenderer {
         boolean superVolumetric = (data.getTailCount() == 10);
         int activeTails = superVolumetric ? 4 : Math.max(1, Math.min(TailPhysicsEngine.MAX_TAILS, data.getTailCount()));
 
+        double furDistanceSq = player.distanceToSqr(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+        boolean furVisible = FurClientOptions.drawFur() && (IS_IN_GUI_PREVIEW || furDistanceSq < 48.0D*48.0D);
+        boolean furNear = IS_IN_GUI_PREVIEW || furDistanceSq < 24.0D*24.0D;
+
+        // Only the rendered emitter changes; the spline, solver and configured profile do not.
+        // Restore the solid fallback gradually where fur LOD disappears.
+        double coreScale = (IS_IN_GUI_PREVIEW ? 0.50D : 0.50D + 0.50D * smoothstep(32.0D, 48.0D, Math.sqrt(furDistanceSq)));
+
+        if (!FurClientOptions.drawFur()) coreScale = 1.0D;
+
         double bodyYawRad = Math.toRadians(player.yBodyRot);
         Vec3 right = new Vec3(Math.cos(bodyYawRad), 0, Math.sin(bodyYawRad));
         Vec3 spineBaseDir = new Vec3(Math.sin(bodyYawRad), 0, -Math.cos(bodyYawRad)).normalize();
 
         if (superVolumetric) {
-            renderContinuousSplineLayer(poseStack, consumer, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
-                    0.0D, Vec3.ZERO, 1.28D, true, right, spineBaseDir);
-            for (int t = 0; t < 4; t++) {
-                double fanAngleRad = getFanAngleRad(t, 4, data.getTailFanSpread(), true);
-                Vec3 layerOffset = getLayerOffset(t, right, true);
-                renderContinuousSplineLayer(poseStack, consumer, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
-                        fanAngleRad, layerOffset, 0.72D, false, right, spineBaseDir);
-            }
+            renderContinuousSplineLayer(poseStack, bufferSource, tailRenderType, furVisible, furNear, coreScale, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
+                    0.0D, Vec3.ZERO, 1.28D, true, right, spineBaseDir, 0);
         } else if (activeTails == 1) {
-            renderContinuousSplineLayer(poseStack, consumer, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
-                    0.0D, Vec3.ZERO, 1.0D, false, right, spineBaseDir);
+            renderContinuousSplineLayer(poseStack, bufferSource, tailRenderType, furVisible, furNear, coreScale, packedLight, physics.tails[0], physics.smoothRoot, data, activeSegments,
+                    0.0D, Vec3.ZERO, 1.0D, false, right, spineBaseDir, 0);
         } else {
             for (int t = 0; t < activeTails; t++) {
                 TailPhysicsEngine.TailChainInstance inst = physics.tails[t];
                 if (inst.smoothPoints[0] == null) continue;
-                renderContinuousSplineLayer(poseStack, consumer, packedLight, inst, physics.smoothRoot, data, activeSegments,
-                        0.0D, Vec3.ZERO, 1.0D, false, right, spineBaseDir);
+                renderContinuousSplineLayer(poseStack, bufferSource, tailRenderType, furVisible, furNear, coreScale, packedLight, inst, physics.smoothRoot, data, activeSegments,
+                        0.0D, Vec3.ZERO, 1.0D, false, right, spineBaseDir, 0);
             }
         }
 
         poseStack.popPose();
     }
 
-    private static void renderContinuousSplineLayer(PoseStack poseStack, VertexConsumer consumer, int packedLight,
+    private static void renderContinuousSplineLayer(PoseStack poseStack, MultiBufferSource bufferSource, RenderType tailRenderType, boolean furVisible, boolean furNear, double coreScale, int packedLight,
                                                     TailPhysicsEngine.TailChainInstance inst, Vec3 smoothRoot, PlayerEarsTailData data,
                                                     int activeSegments, double fanAngleRad, Vec3 layerOffset,
-                                                    double radiusMultiplier, boolean core, Vec3 shoulderRight, Vec3 spineBaseDir) {
+                                                    double radiusMultiplier, boolean core, Vec3 shoulderRight, Vec3 spineBaseDir, int furSlot) {
+        VertexConsumer consumer = bufferSource.getBuffer(tailRenderType);
         int N = activeSegments + 1;
         Vec3[] P = new Vec3[N];
         double tailW = Mth.clamp(data.getTailScaleX(), 0.5D, 2.5D);
@@ -131,10 +137,18 @@ public class ProceduralTailRenderer {
             R[j] = Mth.lerp(t, rStart, rEnd);
             // * 2.1.5.1: корневое кольцо толще и утоплено в тело - хвост "растёт" из тела без щели.
             if (j == 0) { R[j] *= Mth.clamp(1.45D - 0.25D * (tailW - 1.0D), 1.05D, 1.45D); R[j] = Math.min(R[j], 0.34D); } else if (j == 1) R[j] *= Mth.clamp(1.18D - 0.10D * (tailW - 1.0D), 1.0D, 1.18D);
+            R[j] *= coreScale;
 
             double overallT = j / (double) (M - 1);
-            int c = (overallT >= 0.72D) ? data.getTailColorSecondary() : data.getTailColorPrimary();
-            if (core && overallT < 0.72D) c = darken(c, 0.86f);
+            if (data.getTailCount()==10) {
+                double shoulder=smoothstep(0.06D,0.45D,overallT);
+                double rounding=smoothstep(0.72D,1.0D,overallT);
+                R[j] *= (1.0D + 0.30D*shoulder + 0.22D*rounding);
+            }
+            double colourBlend = smoothstep(0.62D, 0.82D, overallT);
+            int baseColor = data.getTailColorPrimary();
+            if (core) baseColor = darken(baseColor, 0.86f);
+            int c = mixFurColor(baseColor, data.getTailColorSecondary(), colourBlend);
             color[j] = c;
         }
 
@@ -207,6 +221,21 @@ public class ProceduralTailRenderer {
         for (int i = 1; i < SIDES - 1; i++) {
             tri(poseStack, consumer, V[M - 1][0], V[M - 1][i + 1], V[M - 1][i], color[M - 1], packedLight, T[M - 1], 0.0f, (i + 1) / (float) SIDES, i / (float) SIDES, 62.0f / 64.0f);
         }
+        // Request each shell buffer only immediately before writing it; buffer sources can flush on a type switch.
+        if (furVisible) for (int furLayer=0; furLayer<(data.getTailCount()==10 ? 5 : 1); furLayer++) {
+            final int layerSlot=furLayer;
+            final int renderTailCount=data.getTailCount();
+            final float furWidthScale=data.getTailScaleX(),furLengthScale=data.getTailScaleZ();
+            final Vec3 cameraPos=net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            java.util.function.BiConsumer<PoseStack,MultiBufferSource> draw=(ps,bs) -> ProceduralFurRenderer.render(ps, bs, furNear, packedLight, inst, C, V, color,
+                SIDES, SUBDIVISIONS, activeSegments, renderTailCount, false, Vec3.ZERO, Vec3.ZERO, cameraPos, layerSlot, furWidthScale, furLengthScale, coreScale);
+            if (!LateFurQueue.submit(poseStack,draw)) draw.accept(poseStack,bufferSource);
+        }
+    }
+
+    private static double smoothstep(double edge0, double edge1, double value) {
+        double t = Mth.clamp((value - edge0) / (edge1 - edge0), 0.0D, 1.0D);
+        return t * t * (3.0D - 2.0D * t);
     }
 
     private static Vec3 catmullRom(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double t) {
@@ -253,6 +282,13 @@ public class ProceduralTailRenderer {
         return Mth.clamp(profile, 0.095D, 0.38D);
     }
 
+    private static int mixFurColor(int a, int b, double t) {
+        int r=(int)Math.round(((a>>16)&255)*(1.0D-t)+((b>>16)&255)*t);
+        int g=(int)Math.round(((a>>8)&255)*(1.0D-t)+((b>>8)&255)*t);
+        int blue=(int)Math.round((a&255)*(1.0D-t)+(b&255)*t);
+        return (r<<16)|(g<<8)|blue;
+    }
+
     private static int darken(int rgb, float factor) {
         int r = Math.min(255, Math.max(0, (int) (((rgb >> 16) & 0xFF) * factor)));
         int g = Math.min(255, Math.max(0, (int) (((rgb >> 8) & 0xFF) * factor)));
@@ -260,7 +296,7 @@ public class ProceduralTailRenderer {
         return (r << 16) | (g << 8) | b;
     }
 
-    private static void quadUV(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos, Vec3 d,
+    static void quadUV(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos, Vec3 d,
                                int rgb, int light, Vec3 normal, float u0, float u1, float v0, float v1) {
         vertex(poseStack, c, a, rgb, light, u0, v0, normal);
         vertex(poseStack, c, b, rgb, light, u0, v1, normal);
@@ -268,7 +304,15 @@ public class ProceduralTailRenderer {
         vertex(poseStack, c, d, rgb, light, u1, v0, normal);
     }
 
-    private static void tri(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos,
+    static void quadUVGradient(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos, Vec3 d,
+                               int from, int to, int light, Vec3 normal) {
+        vertex(poseStack,c,a,from,light,0.5f,0.5f,normal);
+        vertex(poseStack,c,b,to,light,0.5f,0.5f,normal);
+        vertex(poseStack,c,cpos,to,light,0.5f,0.5f,normal);
+        vertex(poseStack,c,d,from,light,0.5f,0.5f,normal);
+    }
+
+    static void tri(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos,
                             int rgb, int light, Vec3 normal, float ua, float ub, float uc, float v) {
         vertex(poseStack, c, a, rgb, light, ua, v, normal);
         vertex(poseStack, c, b, rgb, light, ub, v, normal);

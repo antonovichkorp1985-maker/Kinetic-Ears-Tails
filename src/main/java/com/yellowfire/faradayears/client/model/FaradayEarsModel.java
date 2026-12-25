@@ -263,4 +263,18 @@ public class FaradayEarsModel extends Model {
         }
         poseStack.popPose();
     }
+    /** Retain the ribbon accessory on the legacy ribbon preset. */
+    public void renderRibbonOnly(PoseStack stack, VertexConsumer buffer, int light, int overlay) {
+        s1LeftBow.visible = true;
+        s1RightBow.visible = true;
+        stack.pushPose();
+        s1LeftEar.translateAndRotate(stack);
+        s1LeftBow.render(stack, buffer, light, overlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        stack.popPose();
+        stack.pushPose();
+        s1RightEar.translateAndRotate(stack);
+        s1RightBow.render(stack, buffer, light, overlay, 1.0f, 1.0f, 1.0f, 1.0f);
+        stack.popPose();
+    }
+
 }

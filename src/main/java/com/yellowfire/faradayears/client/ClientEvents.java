@@ -57,6 +57,21 @@ public class ClientEvents {
         }
 
         @SubscribeEvent
+        public static void onFurRenderStage(net.minecraftforge.client.event.RenderLevelStageEvent event) {
+            if (event.getStage()==net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_SKY) com.yellowfire.faradayears.client.render.LateFurQueue.beginFrame();
+            else if (event.getStage()==net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_WEATHER) com.yellowfire.faradayears.client.render.LateFurQueue.flush();
+        }
+
+        @SubscribeEvent
+        public static void onWorldSound(net.minecraftforge.client.event.sound.PlaySoundSourceEvent event) {
+            try {
+                EarSoundAttention.capture(event.getSound());
+            } catch (RuntimeException ignored) {
+                // Cosmetic listeners must not break audio playback.
+            }
+        }
+
+        @SubscribeEvent
         public static void onKeyInput(InputEvent.Key event) {
             if (OPEN_GUI_KEY != null && OPEN_GUI_KEY.consumeClick()) {
                 Minecraft mc = Minecraft.getInstance();

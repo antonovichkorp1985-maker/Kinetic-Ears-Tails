@@ -5,6 +5,7 @@ import com.yellowfire.faradayears.client.model.FaradayBodyModel;
 import com.yellowfire.faradayears.client.model.FaradayEarsModel;
 import com.yellowfire.faradayears.client.model.FaradayTailModel;
 import com.yellowfire.faradayears.physics.TailPhysicsEngine;
+import com.yellowfire.faradayears.client.FurClientOptions;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -82,17 +83,29 @@ public class EarsAndTailLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
                 earsModel.setupCustomRotations(
                         data.getEarShape(),
                         data.getEarRotX() + physicsData.smoothLeftEarPitch,
-                        data.getEarRotY(),
+                        data.getEarRotY() + physicsData.smoothEarSoundYaw,
                         data.getEarRotZ() + physicsData.smoothLeftEarRoll,
                         data.getEarRotX() + physicsData.smoothRightEarPitch,
-                        data.getEarRotY(),
+                        data.getEarRotY() - physicsData.smoothEarSoundYaw,
                         data.getEarRotZ() + physicsData.smoothRightEarRoll,
                         data.getEarScaleX(),
                         data.getEarScaleY(),
                         data.getEarScaleZ()
                 );
 
-                earsModel.renderWithColorsAndShape(data.getEarShape(), poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, data.getEarColorPrimary(), data.getEarColorSecondary());
+                VertexConsumer naturalBuffer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(new ResourceLocation("faradayears", "textures/entity/natural_ears_white.png")));
+                double earCamDistanceSq = player.distanceToSqr(Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
+                    int earFurDetail = (ProceduralTailRenderer.IS_IN_GUI_PREVIEW || earCamDistanceSq < 24.0D * 24.0D) ? 1200
+                            : (earCamDistanceSq < 48.0D * 48.0D ? 200 : 24);
+                    earFurDetail = FurClientOptions.drawFur() ? (int)Math.round(earFurDetail * FurClientOptions.density() / 100.0D) : 0;
+                    NaturalEarRenderer.render(poseStack, naturalBuffer, packedLight, data, physicsData, 0, false);
+                    final int detail=earFurDetail;
+                    if (detail>0) {
+                        java.util.function.BiConsumer<PoseStack,MultiBufferSource> drawEars=(ps,bs) ->
+                                NaturalEarRenderer.render(ps, bs.getBuffer(FurRenderTypes.get()), packedLight, data, physicsData, detail, true);
+                        if (!LateFurQueue.submit(poseStack,drawEars)) drawEars.accept(poseStack,bufferSource);
+                    }
+                    if (data.getEarShape() == 1) earsModel.renderRibbonOnly(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull(DEFAULT_TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY);
 
                 poseStack.popPose();
             }
