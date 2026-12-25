@@ -175,5 +175,11 @@
   "gui.faradayears.extra.template.step1": "1. Clique sur [💾 Télécharger un modèle UV clair (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. Un 'kinetic_template.png' apparaîtra dans le dossier du jeu (.minecraft).",
   "gui.faradayears.extra.template.step3": "3. Peins-le dans un éditeur, enregistre sous 'kinetic_custom.png' et envoie-le !",
-  "gui.faradayears.behavior.custom": "Balancement personnalisé"
+  "gui.faradayears.behavior.custom": "Balancement personnalisé",
+  "gui.faradayears.fur.button": "Réglages fourrure",
+  "gui.faradayears.fur.title": "Fourrure 3D — ce client",
+  "gui.faradayears.fur.enabled": "Fourrure 3D : %s",
+  "gui.faradayears.fur.density": "Densité : %s%%",
+  "gui.faradayears.fur.depth": "Écriture profondeur : %s",
+  "gui.faradayears.fur.late": "Fourrure en passe tardive : %s"
 }

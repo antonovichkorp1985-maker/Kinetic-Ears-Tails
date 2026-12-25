@@ -175,5 +175,11 @@
   "gui.faradayears.extra.template.step1": "1. Drücke [💾 Klare UV-Vorlage herunterladen (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. Im Spielordner (.minecraft) erscheint 'kinetic_template.png'.",
   "gui.faradayears.extra.template.step3": "3. Male es in einem Editor, speichere als 'kinetic_custom.png' und lade es hoch!",
-  "gui.faradayears.behavior.custom": "Eigenes Wedeln"
+  "gui.faradayears.behavior.custom": "Eigenes Wedeln",
+  "gui.faradayears.fur.button": "Fell-Einstellungen",
+  "gui.faradayears.fur.title": "3D-Fell – nur dieser Client",
+  "gui.faradayears.fur.enabled": "3D-Fell: %s",
+  "gui.faradayears.fur.density": "Felldichte: %s%%",
+  "gui.faradayears.fur.depth": "Tiefenschreiben: %s",
+  "gui.faradayears.fur.late": "Später Fell-Renderpass: %s"
 }

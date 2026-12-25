@@ -171,7 +171,7 @@ public class PlayerEarsTailData {
         this.showEars = true;
         this.showTail = true;
         this.earShape = 0;
-        this.tailCount = 1;
+        this.tailCount = 10;
         this.tailFanSpread = 30.0f;
         this.tailSegments = 4;
         this.tailSegmentLength = 5.5f;

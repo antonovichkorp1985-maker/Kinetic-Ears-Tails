@@ -175,5 +175,11 @@
   "gui.faradayears.extra.template.step1": "1. Нажми [💾 Скачать понятный шаблон развёртки (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. В папке игры (.minecraft) появится 'kinetic_template.png'.",
   "gui.faradayears.extra.template.step3": "3. Раскрась в редакторе, сохрани как 'kinetic_custom.png' и загрузи!",
-  "gui.faradayears.behavior.custom": "Настраиваемое виляние"
+  "gui.faradayears.behavior.custom": "Настраиваемое виляние",
+  "gui.faradayears.fur.button": "Настройки меха",
+  "gui.faradayears.fur.title": "3D-мех — только у вас",
+  "gui.faradayears.fur.enabled": "3D-мех: %s",
+  "gui.faradayears.fur.density": "Густота меха: %s%%",
+  "gui.faradayears.fur.depth": "Запись глубины: %s",
+  "gui.faradayears.fur.late": "Поздний рендер меха: %s"
 }

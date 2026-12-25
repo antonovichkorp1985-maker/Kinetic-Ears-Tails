@@ -68,6 +68,9 @@ public class EarsTailCustomizationScreen extends Screen {
         int panelLeft = width / 2 - 25;
         int topPos = 42;
         int btnWidth = 195;
+        // Separate local graphics page, outside the densely populated tail controls.
+        addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.fur.button"), b -> Minecraft.getInstance().setScreen(new FurOptionsScreen(this))).bounds(15, 6, Math.max(45, Math.min(105, width/2-65)), 20).build());
+
 
         addRenderableWidget(new CompatButton(panelLeft - 18, 16, 42, 20, Texts.tc("gui.faradayears.tab.presets"), b -> switchTab(0)));
         addRenderableWidget(new CompatButton(panelLeft + 26, 16, 38, 20, Texts.tc("gui.faradayears.tab.ears"), b -> switchTab(1)));

@@ -175,5 +175,11 @@
   "gui.faradayears.extra.template.step1": "1. Press [💾 Download a clear UV template (64x64.png)].",
   "gui.faradayears.extra.template.step2": "2. A 'kinetic_template.png' will appear in the game folder (.minecraft).",
   "gui.faradayears.extra.template.step3": "3. Paint it in an editor, save as 'kinetic_custom.png' and upload!",
-  "gui.faradayears.behavior.custom": "Custom wag"
+  "gui.faradayears.behavior.custom": "Custom wag",
+  "gui.faradayears.fur.button": "3D Fur settings",
+  "gui.faradayears.fur.title": "3D Fur — this client",
+  "gui.faradayears.fur.enabled": "3D fur: %s",
+  "gui.faradayears.fur.density": "Fur density: %s%%",
+  "gui.faradayears.fur.depth": "Depth write: %s",
+  "gui.faradayears.fur.late": "Late fur pass: %s"
 }
