@@ -4,7 +4,7 @@
 
 A client/server Minecraft **1.19.2 Forge** mod that adds fully customizable 3D ears, a physics-driven procedural tail, a 3D GUI preview — all in the style of the **Yellow Fire** YouTube channel character.
 
-> **License:** MIT — open source, free to use, modify and distribute.
+> **License:** All Rights Reserved for current development and releases after 2.4.0. Earlier releases made available under MIT retain their original terms.
 
 ---
 
@@ -82,4 +82,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 See [SECURITY.md](SECURITY.md).
 
 ## 📄 License
-MIT — see [LICENSE](LICENSE).
+**All Rights Reserved** for current development and releases after 2.4.0 — see [LICENSE](LICENSE). Earlier releases made available under MIT, including 2.4.0, retain their [MIT terms](LICENSE-MIT-previous-versions.txt).

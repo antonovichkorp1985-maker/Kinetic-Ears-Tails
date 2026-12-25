@@ -1,21 +1,16 @@
-MIT License
+All Rights Reserved
 
-Copyright (c) 2026 Kinetic Ears & Tails contributors
+Copyright (c) 2026 Kinetic Ears & Tails contributors.
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+The current development version and releases after 2.4.0 are provided
+under All Rights Reserved, subject to any previously granted rights and
+applicable third-party licenses. This notice grants no additional permission
+to copy, modify, distribute, or otherwise use the software. Contact the
+relevant copyright holders for any additional permissions.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Earlier releases made available under the MIT License, including version
+2.4.0, remain available under their original MIT terms. Rights already granted
+under those terms are not revoked. A copy of the prior license is provided
+in LICENSE-MIT-previous-versions.txt. This notice does not replace or change
+any separate licenses applying to third-party components.

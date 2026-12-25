@@ -70,4 +70,4 @@
 
 ## License
 
-**MIT License** — see [LICENSE](LICENSE).
+**All Rights Reserved** for current development and releases after 2.4.0 — see [LICENSE](LICENSE). Previously published versions, including 2.4.0, retain their [MIT terms](LICENSE-MIT-previous-versions.txt).
