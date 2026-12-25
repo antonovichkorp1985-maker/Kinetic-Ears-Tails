@@ -59,4 +59,4 @@
 
 ## 📜 Лицензия
 
-MIT — см. [LICENSE](LICENSE).
+**Все права защищены (All Rights Reserved)** для текущей разработки и релизов после 2.4.0 — см. [LICENSE](LICENSE). Ранее опубликованные версии, включая 2.4.0, сохраняют [условия MIT](LICENSE-MIT-previous-versions.txt).

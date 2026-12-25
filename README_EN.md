@@ -2,7 +2,7 @@
 [🇷🇺 Русская версия](README.md) · [📜 Changelog](CHANGELOG.md) · [🚀 Publishing guide](GITHUB_SETUP.md)
 
 
-> **License:** MIT — open source, free to use, modify and distribute.
+> **License:** All Rights Reserved for current development and releases after 2.4.0. Earlier releases made available under MIT retain their original terms.
 
 ---
 
@@ -77,4 +77,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 See [SECURITY.md](SECURITY.md).
 
 ## 📄 License
-MIT — see [LICENSE](LICENSE).
+**All Rights Reserved** for current development and releases after 2.4.0 — see [LICENSE](LICENSE). Earlier releases made available under MIT, including 2.4.0, retain their [MIT terms](LICENSE-MIT-previous-versions.txt).
