@@ -12,9 +12,12 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 public class ModPacketHandler {
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("3");
         registrar.playBidirectional(SyncEarsTailPacket.TYPE, SyncEarsTailPacket.STREAM_CODEC, SyncEarsTailPacket::handle);
+        registrar.playToServer(TailAttackPacket.TYPE, TailAttackPacket.CODEC, TailAttackPacket::handle);
     }
+
+    public static void sendToServer(TailAttackPacket msg) { PacketDistributor.sendToServer(msg); }
 
     public static void sendToServer(SyncEarsTailPacket msg) {
         PacketDistributor.sendToServer(msg);

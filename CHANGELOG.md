@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.4.1 — Changes since 2.2.0
+
+**Changes since 2.2.0.** This is a consolidated summary: the procedural fur and redesigned ears were already introduced in earlier releases, including 2.4.0; they are not all new to 2.4.1.
+
+## Ears, fur and tails
+- Procedural 3D fur for tails, including a rounded tip, and redesigned ears with inner down, outer fur and tufts.
+- Local fur options: enable/disable, density, fluffy or realistic style, plus experimental late-rendering and depth-write controls.
+- Cosmetic wet fur: fur darkens and changes shape in water or rain, dries over time and can dry faster near heat.
+- Tail rendering and anchoring refinements, including smoother transitions near the base, and rendering optimizations such as local-space fur caching and idle sleep. Performance depends on settings and hardware.
+
+## Combat and gameplay
+- Physical areas of visible tails can transfer supported attacks and contacts to the player: player and mob melee, projectiles, fire and lava. Normal game rules such as damage immunity, armor and PvP settings still apply.
+- Visible ears can also register player melee, mob melee and projectile hits, even when the tail is hidden. Server-side selection checks obstruction and reach.
+- Successful hits by ordinary, non-piercing arrows can leave an arrow visually attached to the struck tail segment instead of adding it to the body. Body hits remain separate; tail arrows sync to tracking players.
+
+## Compatibility and notes
+- Minecraft **1.19.2 Forge**, **1.20.1 Forge**, and **1.21.1 NeoForge**. Choose the matching file.
+- Multiplayer requires this version on both the server and participating clients; its network protocol differs from older releases.
+- Ear hitboxes and server-side tail physics are approximations and may not exactly follow the client animation. Individual fur strands are cosmetic, not hitboxes. Support for every modded attack or damage source is not guaranteed.
+- Piercing arrows do not stick; tail-arrow visuals are temporary (up to 30 seconds, maximum 32 per player) and are cleared on logout or dimension change. Some special or modded arrows may use the ordinary arrow appearance.
+- Custom texture editing and UVs remain work in progress. On NeoForge, custom textures can show older ears and hide the new tail fur; Forge custom textures are not yet applied to the procedural tail. Rendering with shaders and transparent objects can still vary.
+- First-person body-mod integration is experimental on 1.21.1; no dedicated Forge integration is included.
+
 ## 2.1.1 — Прототип мешочка исключён
 
 - Вкладка и переход к настройке мешочка скрыты

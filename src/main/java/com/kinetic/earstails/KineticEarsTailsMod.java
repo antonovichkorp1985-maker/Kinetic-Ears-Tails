@@ -23,6 +23,7 @@ public class KineticEarsTailsMod {
         ModAttachments.ATTACHMENT_TYPES.register(modEventBus);
         modEventBus.addListener(ModPacketHandler::register);
         NeoForge.EVENT_BUS.register(this);
+        NeoForge.EVENT_BUS.register(new com.kinetic.earstails.physics.server.TailDamageEvents());
     }
 
     @SubscribeEvent
@@ -37,6 +38,7 @@ public class KineticEarsTailsMod {
     @SubscribeEvent
     public void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof Player targetPlayer && event.getEntity() instanceof ServerPlayer observer) {
+            if(targetPlayer instanceof ServerPlayer target) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(observer, new com.kinetic.earstails.network.SyncEarsTailPacket(target.getUUID(),com.kinetic.earstails.physics.server.TailArrowStore.packet(target)));
             PlayerEarsTailData data = ModAttachments.get(targetPlayer);
             CompoundTag tag = data.saveNBTData();
             ModPacketHandler.sendToAllTracking(new SyncEarsTailPacket(targetPlayer.getUUID(), tag), observer);

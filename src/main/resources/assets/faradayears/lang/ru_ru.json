@@ -137,5 +137,8 @@
   "gui.faradayears.fur.enabled": "3D-мех: %s",
   "gui.faradayears.fur.density": "Густота меха: %s%%",
   "gui.faradayears.fur.depth": "Запись глубины: %s",
-  "gui.faradayears.fur.late": "Поздний рендер меха: %s"
+  "gui.faradayears.fur.late": "Поздний рендер меха: %s",
+  "gui.faradayears.fur.style": "Стиль меха: %s",
+  "gui.faradayears.fur.style.fluffy": "Пушистый",
+  "gui.faradayears.fur.style.realistic": "Настоящий"
 }

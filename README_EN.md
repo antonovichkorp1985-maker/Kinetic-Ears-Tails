@@ -1,4 +1,6 @@
 
+
+> **2.4.1:** Supported attacks can hit ears and tails; ordinary non-piercing arrows can visually stick to tails. Install 2.4.1 on both server and clients. See the [changelog](CHANGELOG.md) for limitations.
 [🇷🇺 Русская версия](README.md) · [📜 Changelog](CHANGELOG.md) · [🚀 Publishing guide](GITHUB_SETUP.md)
 
 

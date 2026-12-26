@@ -14,6 +14,7 @@ public final class ClientPacketHandler {
     }
 
     public static void handleSync(SyncEarsTailPacket packet) {
+        if(packet.getDataTag().getBoolean("KETTailArrowUpdate")){com.kinetic.earstails.client.TailArrowVisual.receive(packet.getPlayerId(),packet.getDataTag());return;}
         if (Minecraft.getInstance().player != null
                 && packet.getPlayerId().equals(Minecraft.getInstance().player.getUUID())
                 && com.kinetic.earstails.client.gui.EarsTailCustomizationScreen.hasUnsavedChanges()) {

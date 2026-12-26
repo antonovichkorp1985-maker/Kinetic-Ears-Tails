@@ -17,6 +17,26 @@ final class FurMotion {
         if(slots[index]==null) slots[index]=new FurMotion();
         return slots[index].advance(group,anchor,System.nanoTime());
     }
+    static boolean settled(Object chain,int slot) {
+        FurMotion[] slots=STATES.get(chain);int index=Math.max(0,Math.min(4,slot));
+        if(slots==null || slots[index]==null)return false;
+        FurMotion m=slots[index];
+        for(int group=0;group<96;group++){
+            if(m.last[group]==0 || m.springVelocity[group].lengthSqr()>1.0E-8D)return false;
+            boolean tip=(group&1)!=0;double variety=((group/2)%8)/7.0D;
+            double stiffness=(tip?58.0D:150.0D)*(0.84D+0.28D*variety);
+            double damping=(tip?10.0D:20.0D)*(0.90D+0.20D*variety);
+            Vec3 acceleration=m.displacement[group].scale(-stiffness).subtract(m.springVelocity[group].scale(damping)).add(new Vec3(0,-0.45D,0));
+            if(acceleration.lengthSqr()>0.0001D)return false;
+        }
+        return true;
+    }
+    static void keepAlive(Object chain,int slot) {
+        FurMotion[] slots=STATES.get(chain);int i=Math.max(0,Math.min(4,slot));
+        if(slots==null || slots[i]==null)return;
+        long now=System.nanoTime();FurMotion m=slots[i];
+        for(int g=0;g<96;g++) if(m.last[g]!=0) m.last[g]=now;
+    }
     private Vec3 advance(int group, Vec3 anchor, long now) {
         boolean tip=(group & 1)!=0;
         double maxDisplacement=tip ? 0.20D : 0.10D;

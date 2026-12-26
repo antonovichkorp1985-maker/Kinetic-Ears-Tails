@@ -58,7 +58,7 @@ public class SyncEarsTailPacket implements CustomPacketPayload {
     public static void handle(SyncEarsTailPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer sender) {
-                if (sender.getUUID().equals(packet.playerId)) {
+                if (sender.getUUID().equals(packet.playerId) && !packet.dataTag.getBoolean("KETTailArrowUpdate")) {
                     PlayerEarsTailData data = ModAttachments.get(sender);
                     data.loadNBTData(packet.dataTag);
                     ModPacketHandler.sendToAllTracking(new SyncEarsTailPacket(sender.getUUID(), packet.dataTag), sender);
