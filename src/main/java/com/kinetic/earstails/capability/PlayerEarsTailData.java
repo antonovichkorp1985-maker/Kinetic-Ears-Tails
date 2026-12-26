@@ -31,6 +31,8 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     private boolean showTail = true;
     private boolean showEars = true;
     private int earShape = 0;
+    // 0 preserves 2.4.1; 1 fox, 2 wolf, 3 cat, 4 tiger, 5 rabbit.
+    private int speciesProfile = 0;
     private int tailCount = 10;
     private float tailFanSpread = 24.0f;
     private int tailSegments = 5;
@@ -106,6 +108,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.showTail = other.showTail;
         this.showEars = other.showEars;
         this.earShape = other.earShape;
+        this.speciesProfile = other.speciesProfile;
         this.tailCount = other.tailCount;
         this.tailFanSpread = other.tailFanSpread;
         this.tailSegments = other.tailSegments;
@@ -173,6 +176,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyEmberTuftPreset() {
+        this.speciesProfile = 0;
         this.showEars = true;
         this.showTail = true;
         this.earShape = 0;
@@ -195,15 +199,17 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyFoxPreset() {
+        this.speciesProfile = 1;
+        this.earScaleX = 1.0f; this.earScaleY = 1.12f; this.earScaleZ = 1.0f;
         this.showEars = true;
         this.showTail = true;
-        this.earShape = 0;
-        this.tailCount = 10;
+        this.earShape = 2;
+        this.tailCount = 1;
         this.tailFanSpread = 30.0f;
         this.tailSegments = 4;
         this.tailSegmentLength = 5.5f;
         this.tailTaper = 0.85f;
-        this.tailScaleX = 1.0f;
+        this.tailScaleX = 1.10f;
         this.tailRotX = 0.0f;
         this.earColorPrimary = 0xD84B16;
         this.earColorSecondary = 0xFFFFFF;
@@ -217,9 +223,11 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyWolfPreset() {
+        this.speciesProfile = 2;
+        this.earScaleX = 0.88f; this.earScaleY = 0.9f; this.earScaleZ = 1.0f;
         this.showEars = true;
         this.showTail = true;
-        this.earShape = 0;
+        this.earShape = 2;
         this.tailCount = 1;
         this.tailFanSpread = 30.0f;
         this.tailSegments = 4;
@@ -239,20 +247,22 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyBunnyPreset() {
+        this.speciesProfile = 5;
+        this.earScaleX = 1.0f; this.earScaleY = 1.0f; this.earScaleZ = 1.0f;
         this.showEars = true;
         this.showTail = true;
-        this.earShape = 1;
+        this.earShape = 3;
         this.tailCount = 1;
         this.tailFanSpread = 20.0f;
         this.tailSegments = 1;
-        this.tailSegmentLength = 4.0f;
+        this.tailSegmentLength = 3.0f;
         this.tailTaper = 1.10f;
-        this.tailScaleX = 0.85f;
+        this.tailScaleX = 0.65f;
         this.tailRotX = 0.0f;
         this.earColorPrimary = 0xE6E6E6;
         this.earColorSecondary = 0xFFB6C1;
         this.tailColorPrimary = 0xE6E6E6;
-        this.tailColorSecondary = 0xFFB6C1;
+        this.tailColorSecondary = 0xF8F8F8;
         this.animate = true;
         this.tailWagAxis = 1;
         this.tailWagAmplitude = 8.0f;
@@ -261,6 +271,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyKitsunePreset() {
+        this.speciesProfile = 0;
         this.showEars = true;
         this.showTail = true;
         this.earShape = 0;
@@ -283,6 +294,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyRibbonCatPreset() {
+        this.speciesProfile = 0;
         this.showEars = true;
         this.showTail = true;
         this.earShape = 1;
@@ -304,7 +316,29 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagMode = 2;
     }
 
+    public void applyCatPreset() {
+        applyRibbonCatPreset();
+        this.speciesProfile = 3;
+        this.earShape = 2;
+        this.earScaleX = 0.90f; this.earScaleY = 0.90f; this.earScaleZ = 1.0f;
+        this.tailScaleX = 0.60f;
+        this.tailTaper = 1.10f;
+    }
+
+    public void applyTigerPreset() {
+        applyCatPreset();
+        this.speciesProfile = 4;
+        this.earShape = 4;
+        this.earScaleX = 1.05f; this.earScaleY = 0.95f;
+        this.tailScaleX = 0.85f;
+        this.tailColorPrimary = 0xDB7927;
+        this.tailColorSecondary = 0xEED7B3;
+        this.earColorPrimary = 0xC66C25;
+        this.earColorSecondary = 0xEAD4B8;
+    }
+
     public void resetTailOnly() {
+        this.speciesProfile = 0;
         this.showTail = true;
         this.tailCount = 10;
         this.tailFanSpread = 24.0f;
@@ -386,6 +420,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         nbt.putBoolean("ShowTail", showTail);
         nbt.putBoolean("ShowEars", showEars);
         nbt.putInt("EarShape", earShape);
+        nbt.putInt("SpeciesProfile", speciesProfile);
         nbt.putInt("TailCount", tailCount);
         nbt.putFloat("TailFanSpread", tailFanSpread);
         nbt.putInt("TailSegments", tailSegments);
@@ -457,6 +492,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         if (nbt.contains("ShowTail")) showTail = nbt.getBoolean("ShowTail");
         if (nbt.contains("ShowEars")) showEars = nbt.getBoolean("ShowEars");
         if (nbt.contains("EarShape")) earShape = nbt.getInt("EarShape");
+        speciesProfile = nbt.contains("SpeciesProfile") ? Math.max(0, Math.min(5, nbt.getInt("SpeciesProfile"))) : 0;
         if (nbt.contains("TailCount")) tailCount = nbt.getInt("TailCount");
         if (nbt.contains("TailFanSpread")) tailFanSpread = nbt.getFloat("TailFanSpread");
         if (nbt.contains("TailSegments")) tailSegments = nbt.getInt("TailSegments");
@@ -533,6 +569,7 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     public void setShowTail(boolean s) { this.showTail = s; }
     public boolean isShowEars() { return showEars; }
     public void setShowEars(boolean s) { this.showEars = s; }
+    public int getSpeciesProfile() { return speciesProfile; }
     public int getEarShape() { return earShape; }
     public void setEarShape(int s) { this.earShape = s; }
     public int getTailCount() { return tailCount; }

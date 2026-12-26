@@ -18,7 +18,7 @@ final class ProceduralFurRenderer {
                        TailPhysicsEngine.TailChainInstance inst, Vec3[] centers, Vec3[][] mesh, int[] colors,
                        int sides, int subdivisions, int activeSegments, int tailCount,
                        boolean firstPerson, Vec3 root, Vec3 spineDir, Vec3 camera, int furSlot,
-                       float widthScale, float lengthScale, double coreScale) {
+                       float widthScale, float lengthScale, double coreScale, int species) {
         int m=centers.length;
         if(m<2 || sides<3 || activeSegments<1 || !FurClientOptions.drawFur()) return;
         // Volumetric mode renders five visually distinct layers. Give EACH layer
@@ -41,7 +41,7 @@ final class ProceduralFurRenderer {
         boolean cacheable=!firstPerson && !ProceduralTailRenderer.IS_IN_GUI_PREVIEW;
         FurStrandCache cache=cacheable ? FurStrandCache.get(inst,furSlot) : null;
         if(cache!=null) {
-            int key=java.util.Objects.hash(sides,subdivisions,activeSegments,tailCount,children,near,realistic,
+            int key=java.util.Objects.hash(sides,subdivisions,activeSegments,tailCount,children,near,realistic,species,
                     Float.floatToIntBits(widthScale),Float.floatToIntBits(lengthScale),
                     (int)Math.round(coreScale*512.0D),java.util.Arrays.hashCode(colors));
             if(!cache.begin(inst.renderTick,key,centers,mesh,inst.renderWetness,FurMotion.settled(inst,furSlot))) {
@@ -156,6 +156,9 @@ final class ProceduralFurRenderer {
                 double tipFloor=averageRadius*0.70D*x*x*(3.0D-2.0D*x);
                 double localRadius=Math.max(surface.subtract(center).length(),tipFloor)*(0.50D/Math.max(0.50D,coreScale));
                 double reach=Math.min(0.30D, localRadius*(guard ? 1.35D+0.60D*variation : 0.65D+0.55D*variation));
+                // New species alter guard hair length without modifying the legacy coat.
+                double coat=species==1 ? 1.22D : species==2 ? 0.95D : species==3 ? 0.38D : species==4 ? 0.32D : species==5 ? 0.55D : 1.0D;
+                reach*=coat;
                 Vec3 localBend=mix(bendRows[j],bendRows[j+1],t);
                 // A bounded response, tapering to zero for a straight or convex side.
                 double concavity=onCap ? 0.0D : Math.max(0.0D,Math.min(1.0D,localBend.dot(radial)*6.0D));
@@ -165,6 +168,8 @@ final class ProceduralFurRenderer {
                 Vec3 hairMidLag=midLag;
                 Vec3 hairTipLag=tipLag;
                 Vec3 p0=surface;
+                if (species==5) direction=direction.scale(0.55D).add(normal.scale(0.45D)).normalize();
+                else if (species==3 || species==4) direction=direction.scale(0.93D).add(normal.scale(0.07D)).normalize();
                 Vec3 p1=p0.add(normal.scale(reach*0.15D)).add(direction.scale(reach*0.40D)).add(hairMidLag.scale(0.20D*lagWeight));
                 Vec3 p2=p0.add(normal.scale(reach*(0.44D+0.20D*concavity))).add(direction.scale(reach*0.90D)).add(across.scale(reach*bend*0.18D)).add(hairMidLag.scale(0.65D*lagWeight));
                 // In the plume's last third, fan the actual strands radially instead of forming a needle.

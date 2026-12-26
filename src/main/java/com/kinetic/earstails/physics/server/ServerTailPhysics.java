@@ -398,6 +398,7 @@ public final class ServerTailPhysics {
 
     public static double getVisualRadius(PlayerEarsTailData data, int segment, int activeSegments) {
         double t = activeSegments <= 1 ? 0.0D : segment / (double) (activeSegments - 1);
+        if (data.getSpeciesProfile() != 0) return com.kinetic.earstails.physics.SpeciesGeometry.radius(data.getSpeciesProfile(), t, data.getTailScaleX());
         double taper = Mth.clamp(data.getTailTaper(), 0.35D, 1.45D);
         double taperFactor = (taper - 0.35D) / (1.45D - 0.35D);
 
