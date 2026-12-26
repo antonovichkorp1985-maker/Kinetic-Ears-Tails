@@ -14,23 +14,27 @@ public final class FurOptionsScreen extends Screen {
     private static Component toggleLabel() {return Component.translatable("gui.faradayears.fur.enabled",state(FurClientOptions.enabled()));}
     private static Component lateLabel() {return Component.translatable("gui.faradayears.fur.late",state(FurClientOptions.lateRendering()));}
     private static Component depthLabel() {return Component.translatable("gui.faradayears.fur.depth",state(FurClientOptions.depthWrite()));}
+    private static Component styleLabel() {return Component.translatable("gui.faradayears.fur.style",Component.translatable(FurClientOptions.realisticStyle() ? "gui.faradayears.fur.style.realistic" : "gui.faradayears.fur.style.fluffy"));}
+    private int rowHeight() {return Math.min(20,Math.max(10,(height-50)/6));}
+    private int panelTop() {return Math.max(18,(height-(rowHeight()*6+20))/2);}
     @Override protected void init() {
-        super.init();int w=Math.min(230,Math.max(80,width-24)),x=(width-w)/2,y=Math.max(28,(height-124)/2);
+        super.init();int w=Math.min(230,Math.max(40,width-24)),x=(width-w)/2,y=panelTop(),h=rowHeight(),step=h+4;
         Component label=toggleLabel();
-        addRenderableWidget(new Button(x,y,w,20,label,b -> {FurClientOptions.setEnabled(!FurClientOptions.enabled());b.setMessage(toggleLabel());}));
-        addRenderableWidget(new AbstractSliderButton(x,y+24,w,20,Component.literal(""),FurClientOptions.density()/100.0D) {
+        addRenderableWidget(new Button(x,y,w,h,label,b -> {FurClientOptions.setEnabled(!FurClientOptions.enabled());b.setMessage(toggleLabel());}));
+        addRenderableWidget(new Button(x,y+step,w,h,styleLabel(),b -> {FurClientOptions.setRealisticStyle(!FurClientOptions.realisticStyle());b.setMessage(styleLabel());}));
+        addRenderableWidget(new AbstractSliderButton(x,y+2*step,w,h,Component.literal(""),FurClientOptions.density()/100.0D) {
             {updateMessage();}
             @Override protected void updateMessage() {setMessage(Component.translatable("gui.faradayears.fur.density",(int)Math.round(value*100.0D)));}
             @Override protected void applyValue() {FurClientOptions.setDensity((int)Math.round(value*100.0D));}
         });
-        addRenderableWidget(new Button(x,y+48,w,20,depthLabel(),b -> {FurClientOptions.setDepthWrite(!FurClientOptions.depthWrite());b.setMessage(depthLabel());}));
-        addRenderableWidget(new Button(x,y+72,w,20,lateLabel(),b -> {FurClientOptions.setLateRendering(!FurClientOptions.lateRendering());b.setMessage(lateLabel());}));
-        addRenderableWidget(new Button(x,y+96,w,20,Component.translatable("gui.done"),b -> onClose()));
+        addRenderableWidget(new Button(x,y+3*step,w,h,depthLabel(),b -> {FurClientOptions.setDepthWrite(!FurClientOptions.depthWrite());b.setMessage(depthLabel());}));
+        addRenderableWidget(new Button(x,y+4*step,w,h,lateLabel(),b -> {FurClientOptions.setLateRendering(!FurClientOptions.lateRendering());b.setMessage(lateLabel());}));
+        addRenderableWidget(new Button(x,y+5*step,w,h,Component.translatable("gui.done"),b -> onClose()));
     }
     @Override public void onClose() {FurClientOptions.save();minecraft.setScreen(parent);}
     @Override public void removed() {FurClientOptions.save();super.removed();}
     @Override public void render(com.mojang.blaze3d.vertex.PoseStack pose,int mx,int my,float partial) {
-        renderBackground(pose);drawCenteredString(pose,font,title,width/2,Math.max(8,(height-172)/2),0xFFFFFF);super.render(pose,mx,my,partial);
+        renderBackground(pose);drawCenteredString(pose,font,title,width/2,Math.max(3,panelTop()-14),0xFFFFFF);super.render(pose,mx,my,partial);
     }
     @Override public boolean isPauseScreen(){return false;}
 }

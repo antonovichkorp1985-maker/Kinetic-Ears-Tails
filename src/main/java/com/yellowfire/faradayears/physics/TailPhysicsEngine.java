@@ -40,6 +40,9 @@ public class TailPhysicsEngine {
 
     public static class TailChainInstance {
         public final PhysicsChain chain = new PhysicsChain();
+        /** Frame-local rendering value, set from interpolated per-player wetness. */
+        public float renderWetness, renderPartial;
+        public long renderTick;
         public Vec3[] points = new Vec3[MAX_PHYSICAL_SEGMENTS];
         public Vec3[] prevPoints = new Vec3[MAX_PHYSICAL_SEGMENTS];
         public Vec3[] smoothPoints = new Vec3[MAX_PHYSICAL_SEGMENTS];
@@ -51,6 +54,9 @@ public class TailPhysicsEngine {
     }
 
     public static class PlayerPhysicsData {
+        /** Local cosmetic wetness; never sent to the server. */
+        public float wetness, prevWetness, smoothWetness;
+        boolean nearHeat;
         public final TailChainInstance[] tails = new TailChainInstance[MAX_TAILS];
         public final EarHitbox[][] earHitboxes = new EarHitbox[2][3];
 
@@ -138,6 +144,7 @@ public class TailPhysicsEngine {
         if (player == null || player.isInvisible() || !player.isAlive()) return;
 
         PlayerPhysicsData state = getOrData(player);
+        state.prevWetness=state.wetness;
         state.prevRoot = state.root;
         state.prevEarSoundYaw = state.earSoundYaw;
         float soundYaw = EarSoundAttention.takeYaw(player);
@@ -175,6 +182,7 @@ public class TailPhysicsEngine {
         }
 
         player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
+            WetFurState.tick(player,state,com.yellowfire.faradayears.client.FurClientOptions.drawFur() && (data.isShowEars() || data.isShowTail()));
             // ★ 1.3.0: детект позы сидя/сна (стулья из мебели, спальники, /sit — ставят Pose.SITTING).
             // Плавный бленд, чтобы хвост «закручивался» и «раскручивался» мягко, а не телепортом:
             state.sitting = player.isSleeping() || player.isPassenger();
@@ -818,6 +826,7 @@ public class TailPhysicsEngine {
         if (player == null || player.isInvisible()) return;
         PlayerPhysicsData state = getOrData(player);
 
+        state.smoothWetness=Mth.lerp(Mth.clamp(partialTick,0.0F,1.0F),state.prevWetness,state.wetness);
         state.smoothRoot = lerpVec(partialTick, state.prevRoot, state.root);
         for (int t = 0; t < state.activeTails; t++) {
             TailChainInstance inst = state.tails[t];

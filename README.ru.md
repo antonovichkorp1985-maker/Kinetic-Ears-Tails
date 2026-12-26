@@ -14,7 +14,7 @@
 [![X](https://img.shields.io/badge/X-@leonid__vol32981-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/leonid_vol32981)
 [![YouTube](https://img.shields.io/badge/YouTube-ChemistryCat-FF0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/@chemistrycat08414)
 
-*Автор: **ChemistryCat** · Актуальный релиз GitHub: **[v2.4.0 — The Fur Update](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/releases/tag/v2.4.0)***
+*Автор: **ChemistryCat** · Актуальный релиз GitHub: **[v2.4.1](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/releases/tag/v2.4.1)***
 
 </div>
 
@@ -30,6 +30,8 @@
 
 ---
 
+> Уши и хвост могут получать поддерживаемые попадания; обычные непробивающие стрелы могут визуально застревать в хвосте. В сетевой игре необходима версия 2.4.1 и на сервере, и у игроков.
+
 ## Возможности
 
 - **3D-ушки (5 форм):** с кисточками, кошачьи, лисьи, заячьи и медвежьи — с независимой физикой (ушки пригибаются в низких помещениях и от стен). Обновлённые ушки покрыты шерстью, включая внутренний пушок и короткие кисточки по краям. Они также пригибаются от урона и экспериментально реагируют на некоторые звуки поблизости, но распознаются не все звуки.
@@ -44,13 +46,13 @@
 
 > **Рендер и производительность:** облака, вода, прозрачные объекты и шейдеры всё ещё могут вызывать артефакты. При необходимости попробуйте настройки позднего прохода и записи глубины: они не являются универсальным исправлением. Высокая густота шерсти может сильно нагружать систему. Рендер нового меха через мод FirstPerson экспериментален на 1.21.1; отдельной интеграции для Forge нет.
 >
-> JAR v2.4.0 переупакованы из собранной alpha19 с изменением метаданных версии. Всесторонняя проверка в игре, на выделенном сервере и с шейдерами не проводилась.
+> Версия 2.4.1 собрана из текущих исходников. Серверные области ушей и хвоста приблизительны; подробности и ограничения — в [списке изменений](CHANGELOG.md).
 
 ---
 
 ## Установка
 
-1. Скачай `.jar` под свою версию Minecraft **и загрузчик** с [GitHub Releases](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/releases/latest) или из [раздела файлов CurseForge](https://www.curseforge.com/minecraft/mc-mods/kinetic-ears-tails/files). Проверь номер файла: 2.4.0 доступна на GitHub, а доступность на CurseForge зависит от публикации.
+1. Скачай `.jar` под свою версию Minecraft **и загрузчик** с [GitHub Releases](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/releases/latest) или из [раздела файлов CurseForge](https://www.curseforge.com/minecraft/mc-mods/kinetic-ears-tails/files). Проверь номер файла; доступность на CurseForge зависит от публикации.
 2. Положи `.jar` в папку `mods/`.
 3. Запусти игру и нажми **V** для открытия 3D-редактора.
 

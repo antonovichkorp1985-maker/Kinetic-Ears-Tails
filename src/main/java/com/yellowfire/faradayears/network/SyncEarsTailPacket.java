@@ -35,13 +35,14 @@ public class SyncEarsTailPacket {
         context.enqueueWork(() -> {
             if (context.getDirection().getReceptionSide().isServer()) {
                 ServerPlayer sender = context.getSender();
-                if (sender != null && sender.getUUID().equals(packet.playerId)) {
+                if (sender != null && sender.getUUID().equals(packet.playerId) && !packet.dataTag.getBoolean("KETTailArrowUpdate")) {
                     sender.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
                         data.loadNBTData(packet.dataTag);
                         ModPacketHandler.sendToAllTracking(new SyncEarsTailPacket(sender.getUUID(), packet.dataTag), sender);
                     });
                 }
             } else {
+                if (packet.dataTag.getBoolean("KETTailArrowUpdate")) { com.yellowfire.faradayears.client.TailArrowVisual.receive(packet.playerId,packet.dataTag); return; }
                 if (Minecraft.getInstance().level != null && packet.playerId != null) {
                     Player player = Minecraft.getInstance().level.getPlayerByUUID(packet.playerId);
                     if (player != null) {

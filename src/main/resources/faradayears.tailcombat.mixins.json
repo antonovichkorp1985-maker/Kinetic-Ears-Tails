@@ -1,0 +1,1 @@
+{"required":true,"minVersion":"0.8","package":"com.yellowfire.faradayears.mixin","compatibilityLevel":"JAVA_17","mixins":["TailProjectileMixin","TailMeleeMixin","TailArrowMixin"],"injectors":{"defaultRequire":1}}

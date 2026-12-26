@@ -7,7 +7,7 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public class ModPacketHandler {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "3";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation("faradayears", "main"),
             () -> PROTOCOL_VERSION,
@@ -24,6 +24,8 @@ public class ModPacketHandler {
                 .encoder(SyncEarsTailPacket::toBytes)
                 .consumerMainThread(SyncEarsTailPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(TailAttackPacket.class, packetId++, net.minecraftforge.network.NetworkDirection.PLAY_TO_SERVER)
+                .decoder(TailAttackPacket::new).encoder(TailAttackPacket::toBytes).consumerMainThread(TailAttackPacket::handle).add();
     }
 
     public static void sendToServer(Object msg) {
