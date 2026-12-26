@@ -1,33 +1,36 @@
 # Kinetic Ears & Tails
 
-Kinetic Ears & Tails is an independent cosmetic character-customization mod with releases for multiple Minecraft versions.
+Kinetic Ears & Tails is a Minecraft mod featuring customizable 3D ears, physics-driven tails, procedural fur, gameplay interactions and multiplayer synchronization.
 
-## Features
+## Ears, tails and fur
 
-- Customizable 3D ears with several original shapes
-- One or multiple physically simulated tails
-- Realistic skeletal-muscular physics by default, with classic free-chain physics available
-- Gravity, inertia, joint constraints, terrain collision and visible-volume-aware tail collision
-- Distributed support for long tails
-- Super-volumetric plush-tail option
-- Size, taper, rotation and placement controls
-- In-game texture tools and 3D preview, opened with V by default
-- Multiplayer appearance synchronization and persistent player settings
+- Choose from multiple ear shapes and customize their size, rotation and placement.
+- Configure one or multiple physics-driven tails, with Classic and Realistic physics modes, gravity and terrain collision.
+- Customize tail length, thickness, movement and position; choose Off, Realistic or Custom tail-wag modes.
+- Procedural fur covers tails and ears, including inner ear down and tufts. Local fur settings offer density and style controls.
+- Fur can become wet in water or rain and dry over time; nearby heat can speed up drying.
+- Open the in-game customization screen with **V** for a 3D preview and presets.
 
-The realistic mode does not use a fixed S-shaped curve or a forced raised arc. Tail shape emerges from gravity, inertia, constraints, limited muscular support and collisions.
+## Gameplay and multiplayer
+
+Visible physical tail areas can receive supported player and mob melee attacks, projectiles, and fire/lava contact. Visible ears can also register melee and projectile hits, even when the tail is hidden. Server-side checks include reach and obstacles; ordinary damage and PvP rules still apply.
+
+Ordinary non-piercing arrows can visually stick to the struck tail segment. Piercing arrows do not stick. Tail-arrow visuals are temporary and synchronize to tracking players.
+
+For multiplayer, install the matching version on the server and participating clients.
 
 ## Downloads and requirements
 
-Choose the file matching both your Minecraft version and mod loader:
-
-- **Minecraft 1.19.2:** Forge 43.3.x, Java 17
-- **Minecraft 1.20.1:** Forge 47.4.x, Java 17
+- **Minecraft 1.19.2:** Forge 43.4.0+, Java 17
+- **Minecraft 1.20.1:** Forge 47.x, Java 17
 - **Minecraft 1.21.1:** NeoForge 21.1.x, Java 21
 
-Do not install a Forge file under NeoForge or a file intended for another Minecraft version. Installation on both client and server is recommended for multiplayer synchronization.
+Download a file matching both the game version and loader. Ear hitboxes and server-side tail positions are approximations; individual fur hairs are visual only. Compatibility with every modded damage source is not guaranteed. Custom texture editing and UVs remain works in progress; shaders and transparent objects can cause rendering artifacts. First-person body-mod integration is experimental on 1.21.1, with no dedicated Forge integration.
 
 ## License and source
 
-MIT License
+**All Rights Reserved** applies to current development and releases after **2.4.0**, including **2.4.1**. Earlier releases made available under the MIT License, including **2.4.0**, retain their original MIT terms; previously granted rights are not revoked. Any separately licensed third-party components remain subject to their own licenses.
 
-Source: https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails
+For the complete terms, see [LICENSE](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/blob/main/LICENSE) and [the previous MIT license](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/blob/main/LICENSE-MIT-previous-versions.txt).
+
+[GitHub repository](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails) · [Issue tracker](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/issues)

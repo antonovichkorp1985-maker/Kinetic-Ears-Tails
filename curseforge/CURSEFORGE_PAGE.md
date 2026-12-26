@@ -1,3 +1,5 @@
+> **Historical reference:** this page describes the 2.1.0 upload. For current releases and licensing, see [the current description](../CURSEFORGE_DESCRIPTION.md).
+
 # CurseForge publication fields
 
 ## Project name
@@ -85,10 +87,10 @@ No additional mods are required.
 
 ## License and source
 
-Kinetic Ears & Tails is licensed under the **MIT License**.
+Version 2.1.0 was released under the **MIT License**. Current development and releases after 2.4.0, including 2.4.1, use **All Rights Reserved**; earlier MIT releases retain their original terms. See [LICENSE](../LICENSE) and [the previous MIT license](../LICENSE-MIT-previous-versions.txt).
 
 Source code and issue tracker:
-https://github.com/antonovichkorp1985-maker/faradayears
+https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails
 
 ---
 
