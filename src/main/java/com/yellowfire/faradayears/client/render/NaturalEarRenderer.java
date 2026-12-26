@@ -26,13 +26,13 @@ public final class NaturalEarRenderer {
             float baseRoll = (shape == 3 ? (left ? -5 : 5) : (left ? 3 : -3));
             pose.mulPose(com.mojang.math.Vector3f.ZP.rotationDegrees(baseRoll + (left ? -roll : roll)));
             pose.scale(data.getEarScaleX(), data.getEarScaleY(), data.getEarScaleZ());
-            drawEar(pose, out, light, shape, data.getEarColorPrimary(), data.getEarColorSecondary(), left, pitch, furDetail, furOnly,physics.smoothWetness);
+            drawEar(pose, out, light, shape, data.getEarColorPrimary(), data.getEarColorSecondary(), left, pitch, furDetail, furOnly,physics.smoothWetness, data.getSpeciesProfile());
             pose.popPose();
         }
     }
 
     private static void drawEar(PoseStack pose, VertexConsumer out, int light, int shape,
-                                int outer, int inner, boolean left, float pitch, int furDetail, boolean furOnly, float wet) {
+                                int outer, int inner, boolean left, float pitch, int furDetail, boolean furOnly, float wet, int species) {
         wet=Math.max(0.0f,Math.min(1.0f,wet));
         if(wet>0) { outer=mixColor(outer,0,0.25D*wet);inner=mixColor(inner,0,0.25D*wet); }
         // Broad, triangular cat/fox cup. Dimensions are measured in world blocks.
@@ -121,6 +121,8 @@ public final class NaturalEarRenderer {
                 axis=new Vec3(.00065+.00025*r2,0,0);normal=new Vec3(0,0,1);
                 rootColor=outer;tipColor=outerHairTip(outer,r2);
             }
+            double coat=species==1 ? 1.15D : species==2 ? 0.9D : species==3 ? 0.45D : species==4 ? 0.38D : species==5 ? 0.65D : 1.0D;
+            mid=a.add(mid.subtract(a).scale(coat)); tip=a.add(tip.subtract(a).scale(coat));
             if(realistic) {
                 // Local ear-space approximation: gentle sag and a small pull into neighbouring clumps.
                 double center=(Math.floor(a.x/.018)+.5)*.018;

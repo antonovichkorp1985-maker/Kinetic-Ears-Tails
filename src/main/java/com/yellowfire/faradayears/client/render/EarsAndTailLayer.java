@@ -105,7 +105,7 @@ public class EarsAndTailLayer extends RenderLayer<AbstractClientPlayer, PlayerMo
                                 NaturalEarRenderer.render(ps, bs.getBuffer(FurRenderTypes.get()), packedLight, data, physicsData, detail, true);
                         if (!LateFurQueue.submit(poseStack,drawEars)) drawEars.accept(poseStack,bufferSource);
                     }
-                    if (data.getEarShape() == 1) earsModel.renderRibbonOnly(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull(DEFAULT_TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY);
+                    if (data.getSpeciesProfile() == 0 && data.getEarShape() == 1) earsModel.renderRibbonOnly(poseStack, bufferSource.getBuffer(RenderType.entityCutoutNoCull(DEFAULT_TEXTURE)), packedLight, OverlayTexture.NO_OVERLAY);
 
                 poseStack.popPose();
             }
