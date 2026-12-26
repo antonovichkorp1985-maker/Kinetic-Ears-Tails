@@ -174,6 +174,10 @@ public class ProceduralTailRenderer {
             int baseColor = data.getTailColorPrimary();
             if (core) baseColor = darken(baseColor, 0.86f);
             int c = mixFurColor(baseColor, data.getTailColorSecondary(), colourBlend);
+            if (data.getSpeciesProfile() == 4) {
+                double stripe = Math.sin(overallT * Math.PI * 14.0D);
+                if (stripe > 0.22D) c = mixFurColor(c, 0x211A18, Math.min(0.88D, (stripe-0.22D)*3.0D));
+            }
             color[j] = inst.renderWetness>0 ? darken(c, 1.0f-0.25f*inst.renderWetness) : c;
         }
 
@@ -266,7 +270,7 @@ public class ProceduralTailRenderer {
             final float furWidthScale=data.getTailScaleX(),furLengthScale=data.getTailScaleZ();
             final Vec3 cameraPos=net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             java.util.function.BiConsumer<PoseStack,MultiBufferSource> draw=(ps,bs) -> ProceduralFurRenderer.render(ps, bs, furNear, packedLight, inst, C, V, color,
-                SIDES, SUBDIVISIONS, activeSegments, renderTailCount, false, Vec3.ZERO, Vec3.ZERO, cameraPos, layerSlot, furWidthScale, furLengthScale, coreScale);
+                SIDES, SUBDIVISIONS, activeSegments, renderTailCount, false, Vec3.ZERO, Vec3.ZERO, cameraPos, layerSlot, furWidthScale, furLengthScale, coreScale, data.getSpeciesProfile());
             if (!LateFurQueue.submit(poseStack,draw)) draw.accept(poseStack,bufferSource);
         }
     }
@@ -314,6 +318,7 @@ public class ProceduralTailRenderer {
 
     public static double getVisualRadius(PlayerEarsTailData data, int segment, int activeSegments) {
         double t = activeSegments <= 1 ? 0.0D : segment / (double) (activeSegments - 1);
+        if (data.getSpeciesProfile() != 0) return com.yellowfire.faradayears.physics.SpeciesGeometry.radius(data.getSpeciesProfile(), t, data.getTailScaleX());
         double taper = Mth.clamp(data.getTailTaper(), 0.35D, 1.45D);
         double profile = 0.31D * (1.0D - t * t * (1.0D - taper * 0.60D));
         profile *= data.getTailScaleX();

@@ -81,36 +81,15 @@ public class EarsTailCustomizationScreen extends Screen {
         addRenderableWidget(new CompatButton(panelLeft + 110, 16, 48, 20, Texts.tc("gui.faradayears.tab.texture"), b -> switchTab(3)));
 
         if (activeTab == 0) {
-            addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 22, Texts.tc("gui.faradayears.preset.faraday"), b -> {
-                localData.applyEmberTuftPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }));
-            addRenderableWidget(new CompatButton(panelLeft, topPos + 26, btnWidth, 20, Texts.tc("gui.faradayears.preset.fox"), b -> {
-                localData.applyFoxPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }));
-            addRenderableWidget(new CompatButton(panelLeft, topPos + 48, btnWidth, 20, Texts.tc("gui.faradayears.preset.wolf"), b -> {
-                localData.applyWolfPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }));
-            addRenderableWidget(new CompatButton(panelLeft, topPos + 70, btnWidth, 20, Texts.tc("gui.faradayears.preset.bunny"), b -> {
-                localData.applyBunnyPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }));
-            addRenderableWidget(new CompatButton(panelLeft, topPos + 92, btnWidth, 20, Texts.tc("gui.faradayears.preset.kitsune"), b -> {
-                localData.applyKitsunePreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }));
-            addRenderableWidget(new CompatButton(panelLeft, topPos + 114, btnWidth, 20, Texts.tc("gui.faradayears.preset.ribbon_cat"), b -> {
-                localData.applyRibbonCatPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }));
+            int half=(btnWidth-4)/2;
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 0, half, 20, Texts.tc("gui.faradayears.animal.faraday"), b -> { localData.applyEmberTuftPreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
+            addRenderableWidget(new CompatButton(panelLeft + half + 4, topPos + 0, half, 20, Texts.tc("gui.faradayears.animal.fox"), b -> { localData.applyFoxPreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 22, half, 20, Texts.tc("gui.faradayears.animal.wolf"), b -> { localData.applyWolfPreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
+            addRenderableWidget(new CompatButton(panelLeft + half + 4, topPos + 22, half, 20, Texts.tc("gui.faradayears.animal.bunny"), b -> { localData.applyBunnyPreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 44, half, 20, Texts.tc("gui.faradayears.animal.cat"), b -> { localData.applyCatPreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
+            addRenderableWidget(new CompatButton(panelLeft + half + 4, topPos + 44, half, 20, Texts.tc("gui.faradayears.animal.tiger"), b -> { localData.applyTigerPreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
+            addRenderableWidget(new CompatButton(panelLeft, topPos + 66, half, 20, Texts.tc("gui.faradayears.animal.kitsune"), b -> { localData.applyKitsunePreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
+            addRenderableWidget(new CompatButton(panelLeft + half + 4, topPos + 66, half, 20, Texts.tc("gui.faradayears.animal.ribbon_cat"), b -> { localData.applyRibbonCatPreset(); applyLiveUpdate(); requestWidgetRebuild(); }));
         } else if (activeTab == 1) {
             addRenderableWidget(new CompatButton(panelLeft, topPos, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.ears.show", (localData.isShowEars() ? Texts.tr("gui.faradayears.on") : Texts.tr("gui.faradayears.off")))), b -> {
                 localData.setShowEars(!localData.isShowEars());
@@ -119,7 +98,7 @@ public class EarsTailCustomizationScreen extends Screen {
             }));
 
             addRenderableWidget(new CompatButton(panelLeft, topPos + 22, btnWidth, 20, Component.literal(Texts.tr("gui.faradayears.ears.shape", getEarShapeName(localData.getEarShape()))), b -> {
-                localData.setEarShape((localData.getEarShape() + 1) % 4);
+                localData.setEarShape((localData.getEarShape() + 1) % 5);
                 b.setMessage(Component.literal(Texts.tr("gui.faradayears.ears.shape", getEarShapeName(localData.getEarShape()))));
                 applyLiveUpdate();
             }));
@@ -327,6 +306,7 @@ public class EarsTailCustomizationScreen extends Screen {
             case 1 -> Texts.tr("gui.faradayears.ear_shape.1");
             case 2 -> Texts.tr("gui.faradayears.ear_shape.2");
             case 3 -> Texts.tr("gui.faradayears.ear_shape.3");
+            case 4 -> Texts.tr("gui.faradayears.ear_shape.4");
             default -> Texts.tr("gui.faradayears.extra.preset.fire_tufts_fluffy");
         };
     }
