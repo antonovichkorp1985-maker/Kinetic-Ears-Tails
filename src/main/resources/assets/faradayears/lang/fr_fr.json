@@ -181,5 +181,8 @@
   "gui.faradayears.fur.enabled": "Fourrure 3D : %s",
   "gui.faradayears.fur.density": "Densité : %s%%",
   "gui.faradayears.fur.depth": "Écriture profondeur : %s",
-  "gui.faradayears.fur.late": "Fourrure en passe tardive : %s"
+  "gui.faradayears.fur.late": "Fourrure en passe tardive : %s",
+  "gui.faradayears.fur.style": "Style de fourrure : %s",
+  "gui.faradayears.fur.style.fluffy": "Duveteux",
+  "gui.faradayears.fur.style.realistic": "Réaliste"
 }

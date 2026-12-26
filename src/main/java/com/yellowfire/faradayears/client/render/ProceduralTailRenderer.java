@@ -33,6 +33,9 @@ public class ProceduralTailRenderer {
                               PlayerEarsTailData data,
                               float partialTick) {
         if (physics == null || physics.smoothRoot == null || physics.tails[0].smoothPoints[0] == null) return;
+        for (TailPhysicsEngine.TailChainInstance instance : physics.tails) {
+            instance.renderWetness=physics.smoothWetness;instance.renderTick=player.tickCount;instance.renderPartial=partialTick;
+        }
 
         RenderType tailRenderType = RenderType.entityCutoutNoCull(TAIL_TEXTURE);
 
@@ -87,6 +90,7 @@ public class ProceduralTailRenderer {
             }
         }
 
+        if(!IS_IN_GUI_PREVIEW) com.yellowfire.faradayears.client.TailArrowVisual.render(poseStack,bufferSource,packedLight,player,physics,partialTick);
         poseStack.popPose();
     }
 
@@ -123,6 +127,20 @@ public class ProceduralTailRenderer {
             Vec3 p1 = P[s];
             Vec3 p2 = P[s + 1];
             Vec3 p0 = (s > 0) ? P[s - 1] : P[0].add(P[0].subtract(P[1]));
+            // Root P[0] already anchors Catmull-Rom. For the first span only,
+            // aim its virtual predecessor gently toward the next joint as well.
+            // P[0] and P[1] remain exactly where the solver put them.
+            if (s == 0 && N > 2) {
+                Vec3 first=P[1].subtract(P[0]), next=P[2].subtract(P[1]);
+                if (first.lengthSqr()>1.0E-10D && next.lengthSqr()>1.0E-10D) {
+                    Vec3 blend=first.normalize().add(next.normalize());
+                    if (blend.lengthSqr()>1.0E-8D) {
+                        Vec3 guided=blend.normalize().scale(first.length());
+                        double weight=FurClientOptions.drawFur() ? Mth.clamp((1.0D-coreScale)*2.0D,0.0D,1.0D) : 0.0D;
+                        p0=P[0].subtract(first.scale(1.0D-weight).add(guided.scale(weight)));
+                    }
+                }
+            }
             Vec3 p3 = (s + 2 < N) ? P[s + 2] : p2.add(p2.subtract(p1));
 
             Vec3 rawC = catmullRom(p0, p1, p2, p3, t);
@@ -135,9 +153,16 @@ public class ProceduralTailRenderer {
             double rEnd = getVisualRadius(data, Math.min(s + 1, activeSegments - 1), activeSegments) * radiusMultiplier;
             if (j == M - 1) rEnd = getVisualRadius(data, activeSegments - 1, activeSegments) * radiusMultiplier;
             R[j] = Mth.lerp(t, rStart, rEnd);
-            // * 2.1.5.1: корневое кольцо толще и утоплено в тело - хвост "растёт" из тела без щели.
-            if (j == 0) { R[j] *= Mth.clamp(1.45D - 0.25D * (tailW - 1.0D), 1.05D, 1.45D); R[j] = Math.min(R[j], 0.34D); } else if (j == 1) R[j] *= Mth.clamp(1.18D - 0.10D * (tailW - 1.0D), 1.0D, 1.18D);
-            R[j] *= coreScale;
+            // Keep the original socket radius, but blend it over the first
+            // two segments instead of changing the first two rings abruptly.
+            double originalRadius=R[j];
+            double rootBase=getVisualRadius(data,0,activeSegments)*radiusMultiplier;
+            double rootRadius=Math.min(rootBase*Mth.clamp(1.45D-0.25D*(tailW-1.0D),1.05D,1.45D),0.34D);
+            double legacyRadius=j==0 ? rootRadius : (j==1 ? originalRadius*Mth.clamp(1.18D-0.10D*(tailW-1.0D),1.0D,1.18D) : originalRadius);
+            double span=Math.max(1.0D,Math.min(M-1.0D,2.0D*SUBDIVISIONS));
+            double smoothRadius=originalRadius+(rootRadius-rootBase)*(1.0D-smoothstep(0.0D,span,j));
+            double rootWeight=FurClientOptions.drawFur() ? Mth.clamp((1.0D-coreScale)*2.0D,0.0D,1.0D) : 0.0D;
+            R[j]=Math.max(0.001D,Mth.lerp(rootWeight,legacyRadius,smoothRadius))*coreScale;
 
             double overallT = j / (double) (M - 1);
             if (data.getTailCount()==10) {
@@ -149,7 +174,7 @@ public class ProceduralTailRenderer {
             int baseColor = data.getTailColorPrimary();
             if (core) baseColor = darken(baseColor, 0.86f);
             int c = mixFurColor(baseColor, data.getTailColorSecondary(), colourBlend);
-            color[j] = c;
+            color[j] = inst.renderWetness>0 ? darken(c, 1.0f-0.25f*inst.renderWetness) : c;
         }
 
         Vec3[] T = new Vec3[M];
@@ -189,12 +214,25 @@ public class ProceduralTailRenderer {
             }
         }
 
+        // Fill the concave SIDE of a visual bend, over approximately a physical
+        // segment. No particle/chain positions, solver, or wag settings change.
+        // Fade at the socket and tip, and back to the old solid profile as fur LOD
+        // disappears. Hairs remain rooted on this exact corrected emitter mesh.
         Vec3[][] V = new Vec3[M][SIDES];
+        double furWeight = FurClientOptions.drawFur() ? Mth.clamp((1.0D-coreScale)*2.0D,0.0D,1.0D) : 0.0D;
         for (int j = 0; j < M; j++) {
+            int lo=Math.max(0,j-SUBDIVISIONS), hi=Math.min(M-1,j+SUBDIVISIONS);
+            Vec3 turn=T[hi].subtract(T[lo]);
+            double turnSize=turn.length();
+            Vec3 bendDir=turnSize>1.0E-8D ? turn.scale(1.0D/turnSize) : Vec3.ZERO;
+            double bendAmount=smoothstep(0.025D,0.25D,turnSize)
+                    *smoothstep(0.0D,4.0D,j)*smoothstep(0.0D,4.0D,M-1-j)*furWeight;
             for (int i = 0; i < SIDES; i++) {
                 double angle = (Math.PI * 2.0D * i) / SIDES;
                 Vec3 radial = S[j].scale(Math.cos(angle)).add(U[j].scale(Math.sin(angle)));
-                V[j][i] = C[j].add(radial.scale(R[j]));
+                double inward=Math.max(0.0D,radial.dot(bendDir));
+                double fill=0.85D*R[j]*bendAmount*inward*inward;
+                V[j][i] = C[j].add(radial.scale(R[j]+fill));
             }
         }
 

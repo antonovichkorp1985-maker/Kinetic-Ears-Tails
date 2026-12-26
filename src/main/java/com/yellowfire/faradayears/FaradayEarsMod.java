@@ -30,6 +30,7 @@ public class FaradayEarsMod {
         FMLJavaModLoadingContext.get().getModEventBus().addListener(this::registerCapabilities);
 
         MinecraftForge.EVENT_BUS.register(this);
+        MinecraftForge.EVENT_BUS.register(new com.yellowfire.faradayears.physics.server.TailDamageEvents());
     }
 
     private void setup(final FMLCommonSetupEvent event) {
@@ -74,6 +75,7 @@ public class FaradayEarsMod {
     @SubscribeEvent
     public void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof Player targetPlayer && event.getEntity() instanceof ServerPlayer observer) {
+            if(targetPlayer instanceof ServerPlayer target) com.yellowfire.faradayears.network.ModPacketHandler.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->observer),new com.yellowfire.faradayears.network.SyncEarsTailPacket(target.getUUID(),com.yellowfire.faradayears.physics.server.TailArrowStore.packet(target)));
             targetPlayer.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
                 CompoundTag tag = new CompoundTag();
                 data.saveNBTData(tag);

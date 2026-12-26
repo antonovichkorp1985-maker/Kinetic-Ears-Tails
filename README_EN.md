@@ -1,5 +1,7 @@
 # Kinetic Ears & Tails — Ears and Procedural Tails (Minecraft 1.20.1 Forge)
 
+> **2.4.1:** Supported attacks can hit ears and tails; ordinary non-piercing arrows can visually stick to tails. Install 2.4.1 on both server and clients. See the [changelog](CHANGELOG.md) for limitations.
+
 [🇷🇺 Русская версия](README.md) · [📜 Changelog](CHANGELOG.md) · [🚀 Publishing guide](GITHUB_SETUP.md)
 
 A client/server Minecraft **1.20.1 Forge** mod that adds fully customizable 3D ears, a physics-driven procedural tail, a 3D GUI preview — all in the style of the **Yellow Fire** YouTube channel character.

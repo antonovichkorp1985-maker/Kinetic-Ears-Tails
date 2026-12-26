@@ -25,6 +25,7 @@ minecraft {
     runs {
         client {
             workingDirectory project.file('run')
+            args '--mixin.config', 'faradayears.tailcombat.mixins.json'
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             mods {
@@ -36,6 +37,7 @@ minecraft {
 
         server {
             workingDirectory project.file('run')
+            args '--mixin.config', 'faradayears.tailcombat.mixins.json'
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
             mods {
@@ -56,6 +58,7 @@ dependencies {
 jar {
     manifest {
         attributes([
+            "MixinConfigs": "faradayears.tailcombat.mixins.json",
             "Specification-Title": "faradayears",
             "Specification-Vendor": "ChemistryCat",
             "Specification-Version": "1",

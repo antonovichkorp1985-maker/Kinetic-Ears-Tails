@@ -9,7 +9,7 @@ import java.util.Properties;
 /** Local graphics settings; never transmitted to the server or other players. */
 public final class FurClientOptions {
     private static boolean loaded, dirty;
-    private static boolean enabled=true, depthWrite=true, lateRendering=true;
+    private static boolean enabled=true, depthWrite=true, lateRendering=true, realisticStyle=false;
     private static int density=100;
     private FurClientOptions() {}
     private static Path path() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("kinetic-fur-client.properties"); }
@@ -23,6 +23,7 @@ public final class FurClientOptions {
             enabled=Boolean.parseBoolean(p.getProperty("enabled","true"));
             depthWrite=Boolean.parseBoolean(p.getProperty("depthWrite","true"));
             lateRendering=Boolean.parseBoolean(p.getProperty("lateRendering","true"));
+            realisticStyle="realistic".equalsIgnoreCase(p.getProperty("style","fluffy").trim());
             try { density=Math.max(0,Math.min(100,Integer.parseInt(p.getProperty("density","100")))); }
             catch(NumberFormatException ignored) { density=100; }
         } catch(Exception e) { System.err.println("[Kinetic] Cannot read client fur options: "+e.getMessage()); }
@@ -30,6 +31,8 @@ public final class FurClientOptions {
     public static boolean enabled() {load();return enabled;}
     public static boolean lateRendering() {load();return lateRendering;}
     public static void setLateRendering(boolean v) {load();if(lateRendering!=v){lateRendering=v;dirty=true;}}
+    public static boolean realisticStyle() {load();return realisticStyle;}
+    public static void setRealisticStyle(boolean v) {load();if(realisticStyle!=v){realisticStyle=v;dirty=true;}}
     public static int density() {load();return density;}
     public static boolean depthWrite() {load();return depthWrite;}
     public static boolean drawFur() {load();return enabled && density>0;}
@@ -40,7 +43,7 @@ public final class FurClientOptions {
         load();if(!dirty)return;
         try {
             Path f=path();Files.createDirectories(f.getParent());Path tmp=f.resolveSibling(f.getFileName()+".tmp");
-            Properties p=new Properties();p.setProperty("enabled",Boolean.toString(enabled));p.setProperty("density",Integer.toString(density));p.setProperty("depthWrite",Boolean.toString(depthWrite));p.setProperty("lateRendering",Boolean.toString(lateRendering));
+            Properties p=new Properties();p.setProperty("enabled",Boolean.toString(enabled));p.setProperty("density",Integer.toString(density));p.setProperty("depthWrite",Boolean.toString(depthWrite));p.setProperty("lateRendering",Boolean.toString(lateRendering));p.setProperty("style",realisticStyle?"realistic":"fluffy");
             try(OutputStream out=Files.newOutputStream(tmp)){p.store(out,"Kinetic Ears & Tails local fur graphics settings");}
             try {Files.move(tmp,f,StandardCopyOption.REPLACE_EXISTING,StandardCopyOption.ATOMIC_MOVE);}
             catch(AtomicMoveNotSupportedException e) {Files.move(tmp,f,StandardCopyOption.REPLACE_EXISTING);}

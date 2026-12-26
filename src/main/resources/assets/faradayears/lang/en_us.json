@@ -181,5 +181,8 @@
   "gui.faradayears.fur.enabled": "3D fur: %s",
   "gui.faradayears.fur.density": "Fur density: %s%%",
   "gui.faradayears.fur.depth": "Depth write: %s",
-  "gui.faradayears.fur.late": "Late fur pass: %s"
+  "gui.faradayears.fur.late": "Late fur pass: %s",
+  "gui.faradayears.fur.style": "Fur style: %s",
+  "gui.faradayears.fur.style.fluffy": "Fluffy",
+  "gui.faradayears.fur.style.realistic": "Realistic"
 }
