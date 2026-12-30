@@ -1,6 +1,6 @@
 name: Publish to CurseForge
 
-# Автоматически создаёт файл на CurseForge, когда в репозитории публикуется релиз.
+# Публикация на CurseForge запускается только вручную через workflow_dispatch.
 # Нужны секреты (Settings -> Secrets and variables -> Actions):
 #   CF_API_TOKEN   - Core API токен автора (console.curseforge.com, раздел Core API / API tokens)
 #   CF_PROJECT_ID  - числовой id проекта (виден в URL страницы проекта в авторской консоли)
@@ -10,8 +10,6 @@ name: Publish to CurseForge
 # то есть файл появляется со статусом pending, а не публикуется мгновенно.
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:

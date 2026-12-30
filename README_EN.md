@@ -1,6 +1,6 @@
 # Kinetic Ears & Tails — Ears and Procedural Tails (Minecraft 1.19.2 Forge)
 
-> **2.4.1:** Supported attacks can hit ears and tails; ordinary non-piercing arrows can visually stick to tails. Install 2.4.1 on both server and clients. See the [changelog](CHANGELOG.md) for limitations.
+> **2.4.2:** Supported attacks can hit ears and tails; ordinary non-piercing arrows can visually stick to tails. Install 2.4.2 on both server and clients. See the [changelog](CHANGELOG.md) for limitations.
 
 [🇷🇺 Русская версия](README.md) · [📜 Changelog](CHANGELOG.md) · [🚀 Publishing guide](GITHUB_SETUP.md)
 
@@ -13,9 +13,8 @@ A client/server Minecraft **1.19.2 Forge** mod that adds fully customizable 3D e
 ## ✨ Features
 
 ### 🐱 Ears
-* 5 anatomical ear shapes: ★ Faraday (with tufts), 🦊 Kitsune / 🐱 Cat, 🐺 Wolf, 🐰 Rabbit, 🐻 Bear.
+* Ear shapes include: ★ Faraday (with tufts), 🦊 Kitsune / 🐱 Cat, 🐺 Wolf, 🐰 Rabbit, 🐻 Bear.
 * True 3D volume: U-shaped shells with hollow cavity and fuzzy inner fur.
-* White bow loops with royal blue streamers (Felix Argyle style).
 * Independent left/right ear physics with **async ceiling collision** (3 stages of flattening in low corridors).
 * Rotating 3D hitboxes (`F3+B`) — 6 separate AABBs that follow the head.
 
@@ -27,10 +26,10 @@ A client/server Minecraft **1.19.2 Forge** mod that adds fully customizable 3D e
 * Live synchronized wagging as a traveling wave.
 
 ### 🎨 GUI
-* Open the customization GUI using the configured hotkey: presets, ears, tail, and texture tabs.
+* Open the customization GUI using the configured hotkey: presets, ears and tail controls.
 * **Orbit camera 3D preview:** LMB-drag rotate, RMB/scroll zoom, MMB/Shift+LMB pan.
-* Presets: Faraday (Yellow Fire), Felix, Fox/Cat, Wolf, Rabbit.
-* Pixel-art texture painting right inside the GUI.
+* Animal presets include Fox, Wolf, Cat, Rabbit, orange and white Tiger, and more.
+* Select ear and tail shapes in visual catalogs with 3D thumbnails; choose tail pattern and colors independently. The unfinished texture-painting tab is hidden.
 * Network sync — other players see your ears and tails (multiplayer!).
 
 ---
@@ -84,4 +83,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 See [SECURITY.md](SECURITY.md).
 
 ## 📄 License
-**All Rights Reserved** for current development and releases after 2.4.0, including 2.4.1 — see [LICENSE](LICENSE). Earlier releases made available under MIT, including 2.4.0, retain their [MIT terms](LICENSE-MIT-previous-versions.txt).
+**All Rights Reserved** for current development and releases after 2.4.0, including 2.4.2 — see [LICENSE](LICENSE). Earlier releases made available under MIT, including 2.4.0, retain their [MIT terms](LICENSE-MIT-previous-versions.txt).

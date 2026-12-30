@@ -21,8 +21,7 @@ public class SyncEarsTailPacket {
     }
 
     public SyncEarsTailPacket(FriendlyByteBuf buf) {
-        this.playerId = buf.readUUID();
-        this.dataTag = buf.readNbt();
+        this(buf.readUUID(), buf.readNbt());
     }
 
     public void toBytes(FriendlyByteBuf buf) {
@@ -43,19 +42,7 @@ public class SyncEarsTailPacket {
                 }
             } else {
                 if (packet.dataTag.getBoolean("KETTailArrowUpdate")) { com.yellowfire.faradayears.client.TailArrowVisual.receive(packet.playerId,packet.dataTag); return; }
-                if (Minecraft.getInstance().level != null && packet.playerId != null) {
-                    Player player = Minecraft.getInstance().level.getPlayerByUUID(packet.playerId);
-                    if (player != null) {
-                        player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
-                            if (Minecraft.getInstance().player != null
-                            && packet.playerId.equals(Minecraft.getInstance().player.getUUID())
-                            && com.yellowfire.faradayears.client.gui.EarsTailCustomizationScreen.hasUnsavedChanges()) {
-                        return;
-                    }
-                    data.loadNBTData(packet.dataTag);
-                        });
-                    }
-                }
+                com.yellowfire.faradayears.client.PlayerAppearanceSync.receive(packet.playerId,packet.dataTag);
             }
         });
         context.setPacketHandled(true);

@@ -150,7 +150,7 @@ public class TailPhysicsEngine {
         float soundYaw = EarSoundAttention.takeYaw(player);
         if (Float.isFinite(soundYaw) && state.earSoundHold <= 0) {
             state.earSoundTarget = soundYaw;
-            state.earSoundHold = 18;
+            state.earSoundHold = 24;
         }
         if (state.earSoundHold > 0) state.earSoundHold--; else state.earSoundTarget = 0;
         state.earSoundYaw += (state.earSoundTarget - state.earSoundYaw) * 0.16f;
@@ -374,7 +374,7 @@ public class TailPhysicsEngine {
             }
 
             state.root = root;
-            simulateEars(state, player, playerPos, deltaHeadYaw);
+            simulateEars(state, player, playerPos, deltaHeadYaw, data);
             // Legacy body/pouch physics disabled; keep saved fields intact.
             // simulateBodyPhysics(state, player, playerPos, data);
 
@@ -382,6 +382,26 @@ public class TailPhysicsEngine {
             state.prevBodyRot = player.yBodyRot;
             state.prevHeadRot = player.yHeadRot;
         });
+    }
+
+    /** Resolve contacts only between visible tails of different players, once per client tick. */
+    public synchronized void resolveTailContacts(java.util.List<? extends AbstractClientPlayer> players) {
+        java.util.List<com.yellowfire.faradayears.physics.core.TailContactSolver.Group> groups=new java.util.ArrayList<>();
+        for (AbstractClientPlayer player:players) {
+            PlayerPhysicsData state=playerData.get(player.getUUID());
+            if (state==null || !state.initialized || !player.isAlive() || player.isInvisible() || player.isSpectator() || !(player.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).map(PlayerEarsTailData::isShowTail).orElse(false))) continue;
+            java.util.List<PhysicsChain> chains=new java.util.ArrayList<>();
+            for(int t=0;t<state.activeTails;t++)chains.add(state.tails[t].chain);
+            groups.add(new com.yellowfire.faradayears.physics.core.TailContactSolver.Group(player.getUUID(),chains));
+        }
+        if(groups.size()<2)return;
+        com.yellowfire.faradayears.physics.core.TailContactSolver.resolve(players.get(0).level,groups);
+        for (AbstractClientPlayer player:players) {
+            PlayerPhysicsData state=playerData.get(player.getUUID());
+            if(state==null || !state.initialized)continue;
+            for(int t=0;t<state.activeTails;t++)copyChainToInstance(state.tails[t],state.root,false,
+                    state.tails[t].chain.physicsMode==PhysicsChain.MODE_REALISTIC ? .30D*state.scareBlend : 0D);
+        }
     }
 
     /**
@@ -395,10 +415,15 @@ public class TailPhysicsEngine {
         double softTissueFraction = superVolumetric ? 1.10D : 0.90D;
         for (int i = 0; i < count; i++) {
             double visualCoreRadius = ProceduralTailRenderer.getVisualRadius(data, i, activeSegments);
-            // У супер-хвоста видимое центральное ядро рендерится с ×1.28; collision envelope
-            // равен ~86% ядра. Декоративные боковые слои в жёсткую коллизию не включаем.
+            // Align the particle radius used by the floor and inter-tail solver with
+            // the visible core; decorative fur remains outside the hard collision.
             chain.particles.get(i).radius = Mth.clamp(
                     visualCoreRadius * softTissueFraction, 0.055D, 0.42D);
+            // Use the configured visible profile, not the floor radius: the
+            // super-volumetric renderer expands its body by 1.28. Fur strands
+            // and LOD are decorative and deliberately do not alter physics.
+            chain.particles.get(i).contactRadius = Mth.clamp(
+                    visualCoreRadius * (superVolumetric ? 1.28D : 1.0D), 0.045D, 0.49D);
         }
     }
 
@@ -459,10 +484,14 @@ public class TailPhysicsEngine {
         return !state.isAir() && !state.getCollisionShape(level, pos).isEmpty();
     }
 
-    private void simulateEars(PlayerPhysicsData state, AbstractClientPlayer player, Vec3 playerPos, float deltaHeadYaw) {
+    private void simulateEars(PlayerPhysicsData state, AbstractClientPlayer player, Vec3 playerPos, float deltaHeadYaw, PlayerEarsTailData data) {
         Vec3 playerVelocity = playerPos.subtract(state.prevPlayerPos);
         double horizontalSpeed = Math.sqrt(playerVelocity.x * playerVelocity.x + playerVelocity.z * playerVelocity.z);
         double vy = playerVelocity.y;
+        int earShape=EarShapes.effective(data.getEarShape(),data.getSpeciesProfile());
+        double earScaleY=Float.isFinite(data.getEarScaleY()) ? Math.max(.2D,Math.min(4D,Math.abs(data.getEarScaleY()))) : 1D;
+        double earScaleX=Float.isFinite(data.getEarScaleX()) ? Math.max(.2D,Math.min(4D,Math.abs(data.getEarScaleX()))) : 1D;
+        double earLength=EarShapes.height(earShape)*earScaleY;
 
         double radPitch = Math.toRadians(player.getXRot() + state.leftEarPitch);
         double radYaw = Math.toRadians(player.yHeadRot);
@@ -483,7 +512,7 @@ public class TailPhysicsEngine {
 
                 double lowestCeiling = Double.NaN;
                 AABB checkZone = new AABB(ex - 0.24D, topOfHeadY, ez - 0.24D,
-                                          ex + 0.24D, topOfHeadY + 0.60D, ez + 0.24D);
+                                          ex + 0.24D, topOfHeadY + (earShape>=5 ? earLength+0.08D : 0.60D), ez + 0.24D);
                 BlockPos minPos = blockPos(checkZone.minX, checkZone.minY, checkZone.minZ);
                 BlockPos maxPos = blockPos(checkZone.maxX, checkZone.maxY, checkZone.maxZ);
                 for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
@@ -504,9 +533,15 @@ public class TailPhysicsEngine {
                 int stage = 0;
                 if (!Double.isNaN(lowestCeiling)) {
                     double clearance = lowestCeiling - topOfHeadY;
-                    if (clearance <= 0.10D) stage = 3;
-                    else if (clearance <= 0.25D) stage = 2;
-                    else if (clearance <= 0.55D) stage = 1;
+                    if (earShape>=5) {
+                        if (clearance <= earLength*.18D) stage = 3;
+                        else if (clearance <= earLength*.50D) stage = 2;
+                        else if (clearance <= earLength+.02D) stage = 1;
+                    } else {
+                        if (clearance <= 0.10D) stage = 3;
+                        else if (clearance <= 0.25D) stage = 2;
+                        else if (clearance <= 0.55D) stage = 1;
+                    }
                 }
                 if (ear == 0) leftStage = stage; else rightStage = stage;
             }
@@ -515,10 +550,10 @@ public class TailPhysicsEngine {
         boolean leftHitWall = false;
         boolean rightHitWall = false;
         for (int ear = 0; ear < 2; ear++) {
-            double earRollRad = Math.toRadians((ear == 0 ? state.leftEarRoll : state.rightEarRoll) * (ear == 0 ? 1.0D : -1.0D));
+            double earRollRad = Math.toRadians(((ear == 0 ? state.leftEarRoll : state.rightEarRoll) + (earShape==16 ? EarShapes.baseRoll(earShape) : 0)) * (ear == 0 ? 1.0D : -1.0D));
             for (int s = 0; s < 3; s++) {
                 EarHitbox hb = state.earHitboxes[ear][s];
-                double d = 0.08D + s * 0.12D;
+                double d = earShape>=5 ? earLength*(0.22D+s*0.32D) : 0.08D + s * 0.12D;
                 double lx = (ear == 0 ? 0.16D : -0.16D) + Math.sin(earRollRad) * d;
                 double ly = 0.22D + Math.cos(Math.toRadians(ear == 0 ? state.leftEarPitch : state.rightEarPitch)) * Math.cos(earRollRad) * d;
                 double lz = -0.04D + Math.sin(Math.toRadians(ear == 0 ? state.leftEarPitch : state.rightEarPitch)) * d;
@@ -530,7 +565,7 @@ public class TailPhysicsEngine {
                 hb.worldX = playerPos.x + rx * Math.cos(radYaw) + rz * Math.sin(radYaw);
                 hb.worldY = headCenterY + ry;
                 hb.worldZ = playerPos.z - rx * Math.sin(radYaw) + rz * Math.cos(radYaw);
-                hb.radius = 0.11D - s * 0.02D;
+                hb.radius = earShape>=5 ? Math.max(.025D,EarShapes.width(earShape)*earScaleX*EarShapes.profile(earShape,0.22D+s*.32D)) : 0.11D - s * 0.02D;
                 hb.collided = false;
 
                 if (level != null) {
@@ -559,7 +594,8 @@ public class TailPhysicsEngine {
         float baseTargetPitch = gravityTilt - (float) (horizontalSpeed * 22.0D) + (float) (vy * 18.0D);
         float baseTargetRoll = -deltaHeadYaw * 0.45f;
         // A short injury response; collision adjustments below retain precedence.
-        float hurtFold = player.hurtTime > 0 ? 28.0f : 0.0f;
+        float hurtFold = player.hurtTime > 0 ? 38.0f : 0.0f;
+        if (player.isShiftKeyDown()) baseTargetPitch += 14.0f;
         baseTargetPitch += hurtFold;
 
 

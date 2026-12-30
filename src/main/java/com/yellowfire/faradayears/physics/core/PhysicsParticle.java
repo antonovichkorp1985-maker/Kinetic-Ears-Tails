@@ -10,17 +10,23 @@ import net.minecraft.world.phys.Vec3;
 public class PhysicsParticle {
     public Vec3 position;
     public Vec3 previousPosition;
+    // Actual position at start of tick; Verlet history is modified by constraints.
+    public Vec3 contactTickStart;
     public Vec3 acceleration = Vec3.ZERO;
 
     public double mass = 1.0D;
     public double radius = 0.20D;
+    // Separate inter-tail envelope; floor clearance must not change with contact tuning.
+    public double contactRadius = 0.20D;
     public boolean pinned = false;
     public boolean touchingGround = false;
 
     public PhysicsParticle(Vec3 position, double radius) {
         this.position = position;
         this.previousPosition = position;
+        this.contactTickStart = position;
         this.radius = radius;
+        this.contactRadius = radius;
     }
 
     public void applyForce(Vec3 force) {

@@ -44,10 +44,10 @@ public final class EarSoundAttention {
             mc.options.getSoundSourceVolume(cue.source) <= 0.01f) return Float.NaN;
         Vec3 source = new Vec3(cue.x,cue.y,cue.z), eye = player.getEyePosition();
         double dx=source.x-eye.x, dz=source.z-eye.z, d2=source.distanceToSqr(eye);
-        if (d2 < 2.25 || d2 > 64.0 || dx*dx+dz*dz < 0.01) return Float.NaN;
+        if (d2 < 2.25 || d2 > 144.0 || dx*dx+dz*dz < 0.01) return Float.NaN;
         if (mc.level.clip(new ClipContext(eye, source, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() != HitResult.Type.MISS) return Float.NaN;
         float sourceYaw=(float)(Math.toDegrees(Math.atan2(-dx,dz)));
-        return Mth.clamp(Mth.wrapDegrees(sourceYaw-player.yHeadRot), -22.0f, 22.0f);
+        return Mth.clamp(Mth.wrapDegrees(sourceYaw-player.yHeadRot), -35.0f, 35.0f);
         } catch (RuntimeException ignored) {
             return Float.NaN;
         }
