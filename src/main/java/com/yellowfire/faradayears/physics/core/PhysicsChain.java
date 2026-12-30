@@ -153,6 +153,10 @@ public class PhysicsChain {
                 ? computeSitCurlTargets(level, owner, baseDir, root)
                 : null;
 
+        // Store the true pre-integration pose for swept inter-tail contact.
+        // This does not alter free wag or Verlet velocity.
+        for (PhysicsParticle p : particles) p.contactTickStart = p.position;
+
         // 1) Verlet integration. Распределение гравитации зависит от режима:
         //    Классика   — почти невесомое основание и усиленный к кончику градиент (1.0.0);
         //    Реалистичная — естественный градиент: несущее основание + тяжёлый кончик;

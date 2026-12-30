@@ -53,11 +53,14 @@ public class FaradayEarsMod {
     @SubscribeEvent
     public void onPlayerCloned(PlayerEvent.Clone event) {
         if (event.isWasDeath()) {
-            event.getOriginal().getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(oldStore -> {
-                event.getEntity().getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(newStore -> {
-                    newStore.copyFrom(oldStore);
+            event.getOriginal().reviveCaps();
+            try {
+                event.getOriginal().getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(oldStore -> {
+                    event.getEntity().getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(newStore -> newStore.copyFrom(oldStore));
                 });
-            });
+            } finally {
+                event.getOriginal().invalidateCaps();
+            }
         }
     }
 
@@ -73,13 +76,26 @@ public class FaradayEarsMod {
     }
 
     @SubscribeEvent
+    public void onRespawn(PlayerEvent.PlayerRespawnEvent event) { syncSelfAndObservers(event.getEntity()); }
+
+    @SubscribeEvent
+    public void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) { syncSelfAndObservers(event.getEntity()); }
+
+    private void syncSelfAndObservers(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data ->
+                ModPacketHandler.sendToAllTracking(new SyncEarsTailPacket(serverPlayer.getUUID(),data.saveNBTData()),serverPlayer));
+        }
+    }
+
+    @SubscribeEvent
     public void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof Player targetPlayer && event.getEntity() instanceof ServerPlayer observer) {
             if(targetPlayer instanceof ServerPlayer target) com.yellowfire.faradayears.network.ModPacketHandler.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(()->observer),new com.yellowfire.faradayears.network.SyncEarsTailPacket(target.getUUID(),com.yellowfire.faradayears.physics.server.TailArrowStore.packet(target)));
             targetPlayer.getCapability(PlayerEarsTailProvider.EARS_TAIL_DATA).ifPresent(data -> {
                 CompoundTag tag = new CompoundTag();
                 data.saveNBTData(tag);
-                ModPacketHandler.sendToAllTracking(new SyncEarsTailPacket(targetPlayer.getUUID(), tag), observer);
+                ModPacketHandler.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> observer), new SyncEarsTailPacket(targetPlayer.getUUID(), tag));
             });
         }
     }

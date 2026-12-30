@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.4.2 — Animal presets and visual part selection
+
+- Added animal appearance presets, including orange and white tigers, foxes, wolves, cats, raccoons and more.
+- Added visual tail and ear shape catalogs with 3D thumbnails and an interactive character preview. Tail shapes and patterns/colors can be selected independently; ear shapes and colors have their own controls.
+- Improved multiplayer appearance synchronization and refined interactions between nearby tails.
+- Added visible tufts to the tufted ear shape. Hid the unfinished texture-painting tab; previously saved custom texture data is retained.
+
+**Compatibility:** Minecraft 1.19.2 Forge, 1.20.1 Forge and 1.21.1 NeoForge. Clients and servers must use the matching 2.4.2 version. Existing custom textures on NeoForge can override procedural tail colors and patterns. Tail contact and visual performance depend on in-game conditions and settings.
+
+
 ## 2.4.1 — Changes since 2.2.0
 
 **Changes since 2.2.0.** This is a consolidated summary: the procedural fur and redesigned ears were already introduced in earlier releases, including 2.4.0; they are not all new to 2.4.1.

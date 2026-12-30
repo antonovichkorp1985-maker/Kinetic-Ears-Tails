@@ -48,10 +48,12 @@ public class ClientEvents {
         public static void onClientTick(TickEvent.ClientTickEvent event) {
             if (event.phase == TickEvent.Phase.END) {
                 Minecraft mc = Minecraft.getInstance();
+                PlayerAppearanceSync.tick();
                 if (mc.level != null) {
                     for (AbstractClientPlayer player : mc.level.players()) {
                         TailPhysicsEngine.INSTANCE.onClientTick(player);
                     }
+                    TailPhysicsEngine.INSTANCE.resolveTailContacts(mc.level.players());
                 }
             }
         }

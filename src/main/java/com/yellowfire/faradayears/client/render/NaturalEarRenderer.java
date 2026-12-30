@@ -13,31 +13,43 @@ public final class NaturalEarRenderer {
 
     public static void render(PoseStack pose, VertexConsumer out, int light,
                               PlayerEarsTailData data, TailPhysicsEngine.PlayerPhysicsData physics, int furDetail, boolean furOnly) {
-        int shape = Math.max(0, Math.min(4, data.getEarShape()));
+        int shape = com.yellowfire.faradayears.physics.EarShapes.effective(data.getEarShape(),data.getSpeciesProfile());
         for (int side = 0; side < 2; side++) {
             boolean left = side == 0;
             float pitch = data.getEarRotX() + (left ? physics.smoothLeftEarPitch : physics.smoothRightEarPitch);
             float roll = data.getEarRotZ() + (left ? physics.smoothLeftEarRoll : physics.smoothRightEarRoll);
             float yaw = data.getEarRotY() + (left ? physics.smoothEarSoundYaw : -physics.smoothEarSoundYaw);
             pose.pushPose();
-            pose.translate((left ? 2.0 : -2.0) / 16.0, -8.0 / 16.0, -0.2 / 16.0);
+            double earAnchor = shape==16 ? 1.9D : 2.0D;
+            pose.translate((left ? earAnchor : -earAnchor) / 16.0, -8.0 / 16.0, -0.2 / 16.0);
             pose.mulPose(com.mojang.math.Axis.XP.rotationDegrees(4.6f + pitch));
             pose.mulPose(com.mojang.math.Axis.YP.rotationDegrees((left ? -5.7f : 5.7f) + (left ? yaw : -yaw)));
-            float baseRoll = (shape == 3 ? (left ? -5 : 5) : (left ? 3 : -3));
+            float baseRoll = (left ? 1 : -1) * com.yellowfire.faradayears.physics.EarShapes.baseRoll(shape);
             pose.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(baseRoll + (left ? -roll : roll)));
             pose.scale(data.getEarScaleX(), data.getEarScaleY(), data.getEarScaleZ());
-            drawEar(pose, out, light, shape, data.getEarColorPrimary(), data.getEarColorSecondary(), left, pitch, furDetail, furOnly,physics.smoothWetness);
+            drawEar(pose, out, light, shape, data.getEarColorPrimary(), data.getEarColorSecondary(), left, pitch, furDetail, furOnly,physics.smoothWetness, data.getSpeciesProfile());
             pose.popPose();
         }
     }
 
+    /** Same ear mesh/material and optional procedural fur as the player layer,
+     * in a neutral local pose. Species still determines the tiger-specific shell. */
+    public static void renderCatalogEar(PoseStack pose,VertexConsumer out,int light,PlayerEarsTailData data,int shape) {
+        int effective=com.yellowfire.faradayears.physics.EarShapes.effective(shape,data.getSpeciesProfile());
+        drawEar(pose,out,light,effective,data.getEarColorPrimary(),data.getEarColorSecondary(),true,0,0,false,0,data.getSpeciesProfile());
+        if(FurClientOptions.drawFur()) {
+            int detail=(int)Math.round(180D*FurClientOptions.density()/100D);
+            if(detail>0)drawEar(pose,out,light,effective,data.getEarColorPrimary(),data.getEarColorSecondary(),true,0,detail,true,0,data.getSpeciesProfile());
+        }
+    }
+
     private static void drawEar(PoseStack pose, VertexConsumer out, int light, int shape,
-                                int outer, int inner, boolean left, float pitch, int furDetail, boolean furOnly, float wet) {
+                                int outer, int inner, boolean left, float pitch, int furDetail, boolean furOnly, float wet, int species) {
         wet=Math.max(0.0f,Math.min(1.0f,wet));
         if(wet>0) { outer=mixColor(outer,0,0.25D*wet);inner=mixColor(inner,0,0.25D*wet); }
         // Broad, triangular cat/fox cup. Dimensions are measured in world blocks.
-        double height = shape == 3 ? 0.62 : shape == 4 ? 0.27 : shape == 2 ? 0.38 : 0.34;
-        double width = 1.04 * (shape == 3 ? 0.101 : shape == 4 ? 0.115 : shape == 2 ? 0.127 : 0.140);
+        double height = com.yellowfire.faradayears.physics.EarShapes.height(shape);
+        double width = com.yellowfire.faradayears.physics.EarShapes.width(shape);
         int rows = 14, cols = 10;
         Vec3[][] front = new Vec3[rows + 1][cols + 1];
         Vec3[][] back = new Vec3[rows + 1][cols + 1];
@@ -52,8 +64,21 @@ public final class NaturalEarRenderer {
         if (!furOnly) {
         for (int j = 0; j < rows; j++) {
             for (int i = 0; i < cols; i++) {
-                face(pose,out,front[j][i],front[j+1][i],front[j+1][i+1],front[j][i+1],outer,light);
-                face(pose,out,back[j][i+1],back[j+1][i+1],back[j+1][i],back[j][i],outer,light);
+                if (shape==16) {
+                    double t0=j/(double)rows,t1=(j+1)/(double)rows;
+                    double u0=2D*i/cols-1D,u1=2D*(i+1)/cols-1D;
+                    Vec3 a=front[j][i],b=front[j+1][i],c=front[j+1][i+1],d=front[j][i+1];
+                    Vec3 normal=b.subtract(a).cross(d.subtract(a));
+                    normal=normal.lengthSqr()<1.0e-12 ? new Vec3(0,0,-1) : normal.normalize();
+                    ProceduralTailRenderer.quadUVFour(pose,out,a,b,c,d,
+                            TigerEarPattern.frontColor(outer,inner,t0,u0),TigerEarPattern.frontColor(outer,inner,t1,u0),
+                            TigerEarPattern.frontColor(outer,inner,t1,u1),TigerEarPattern.frontColor(outer,inner,t0,u1),light,normal);
+                } else face(pose,out,front[j][i],front[j+1][i],front[j+1][i+1],front[j][i+1],outer,light);
+                int backColor=outer;
+                if ((species==4 || species==22) && shape==16) {
+                    backColor=tigerBackColor(outer,(j+.5)/rows,2.0*(i+.5)/cols-1.0);
+                }
+                face(pose,out,back[j][i+1],back[j+1][i+1],back[j+1][i],back[j][i],backColor,light);
             }
             face(pose,out,front[j][0],back[j][0],back[j+1][0],front[j+1][0],outer,light);
             face(pose,out,back[j][cols],front[j][cols],front[j+1][cols],back[j+1][cols],outer,light);
@@ -62,6 +87,7 @@ public final class NaturalEarRenderer {
             face(pose,out,front[0][i+1],back[0][i+1],back[0][i],front[0][i],outer,light);
 
         // A softly lightened inset bowl, still driven by the configured inner colour.
+        if (shape!=16) {
         int innerRows = 12, innerCols = 10;
         int innerBase = blendTowardWhite(inner, 0.24);
         for (int j=0;j<innerRows;j++) for (int i=0;i<innerCols;i++) {
@@ -74,6 +100,10 @@ public final class NaturalEarRenderer {
                  innerSurface(t1,u1,height,width,shape),innerSurface(t0,u1,height,width,shape),innerColor,light);
         }
         }
+        }
+        // Shape 0 has actual, local-space tufts, shared by player and catalog.
+        // They are decorative hair geometry, not additional physical hitboxes.
+        if (!furOnly && shape==0) drawEarTufts(pose,out,light,outer,height,width);
         if (!furOnly || furDetail <= 0) return;
         boolean realistic=FurClientOptions.realisticStyle();
         // All hairs have roots on the cup/outer surface and two short curved ribbon sections.
@@ -87,15 +117,30 @@ public final class NaturalEarRenderer {
             double t,u; Vec3 a,mid,tip,axis,normal; int rootColor,tipColor;
             if (region<6) { // dense light down growing out from the inner bowl
                 t=0.15+0.66*r0;u=-0.68+1.36*r1;
+                if (shape==16) {
+                    t=.12D+.72D*r0;
+                    double y=(t-.47D)/.46D;
+                    double half=.72D*Math.sqrt(Math.max(0D,1D-y*y));
+                    u=(2D*r1-1D)*half;
+                }
                 a=innerSurface(t,u,height,width,shape).add(0,0,-0.002);
                 // Short, fine down follows the cup rather than long parallel bright strips.
                 double sway=(hairRandom(index,0x36c874a1)-0.5)*0.12;
-                mid=innerSurface(Math.min(0.90,t+0.018+0.006*r2),u*0.98+sway*0.2,height,width,shape).add(0,0,-0.006-0.003*r2);
-                tip=innerSurface(Math.min(0.93,t+0.038+0.018*r2),u*0.94+sway,height,width,shape).add(0,0,-0.013-0.009*r2);
+                if (shape==16) {
+                    // Fine, short guard hairs fan gently across the inner bowl.
+                    double spread=(hairRandom(index,0x732fa451)-.5D)*.25D;
+                    mid=innerSurface(Math.min(.94D,t+.035D+.010D*r2),u*.98D+spread*.35D,height,width,shape).add(0,0,-.004D);
+                    tip=innerSurface(Math.min(.97D,t+.075D+.030D*r2),u*.94D+spread,height,width,shape).add(0,0,-.009D-.003D*r2);
+                } else {
+                    mid=innerSurface(Math.min(0.90,t+0.018+0.006*r2),u*0.98+sway*0.2,height,width,shape).add(0,0,-0.006-0.003*r2);
+                    tip=innerSurface(Math.min(0.93,t+0.038+0.018*r2),u*0.94+sway,height,width,shape).add(0,0,-0.013-0.009*r2);
+                }
                 axis=new Vec3(0.00055+0.00025*r2,0,0);normal=new Vec3(0,0,-1);
                 double edge=Math.min((1.0-Math.abs(u)/0.68)*2.6,Math.min((t-0.12)*14.0,(0.85-t)*14.0));
-                rootColor=mixColor(outer,blendTowardWhite(inner,0.24),smoothUnit(edge));
-                tipColor=blendTowardWhite(rootColor,0.12+0.08*r2);
+                rootColor=shape==16 ? TigerEarPattern.frontColor(outer,inner,t,u)
+                        : mixColor(outer,blendTowardWhite(inner,0.24),smoothUnit(edge));
+                tipColor=shape==16 ? mixColor(rootColor,0xE5DFD4,.16D+.10D*r2)
+                        : blendTowardWhite(rootColor,0.12+0.08*r2);
             } else if (region<8) { // dense rear coat: grows up the ear, not straight out
                 t=0.015+0.90*r0;u=-0.97+1.94*r1;
                 a=surface(t,u,height,width,shape,true).add(0,0,0.001);
@@ -103,7 +148,8 @@ public final class NaturalEarRenderer {
                 tip=surface(Math.min(.995,t+.090+.035*r2),u*.96,height,width,shape,true)
                         .add(0,-.006*smoothUnit((t-.77)/.20),.010+.006*r2);
                 axis=new Vec3(.00062+.00028*r2,0,0);normal=new Vec3(0,0,1);
-                rootColor=outer;tipColor=outerHairTip(outer,r2);
+                rootColor=((species==4 || species==22) && shape==16) ? tigerBackColor(outer,t,u) : outer;
+                tipColor=((species==4 || species==22) && shape==16) ? rootColor : outerHairTip(rootColor,r2);
             } else if (region<10) { // edge fringe follows the curving outline toward the tip
                 t=0.035+0.88*r0;double sign=region==8 ? -1 : 1;u=sign*(.94+.06*r1);
                 a=surface(t,u,height,width,shape,false).add(0,0,-0.001);
@@ -119,8 +165,13 @@ public final class NaturalEarRenderer {
                 mid=surface(t+.035,u*.99,height,width,shape,true).add(0,0,.006);
                 tip=surface(t+.090+.020*r2,u*.96,height,width,shape,true).add(0,0,.014+.004*r2);
                 axis=new Vec3(.00065+.00025*r2,0,0);normal=new Vec3(0,0,1);
-                rootColor=outer;tipColor=outerHairTip(outer,r2);
+                rootColor=((species==4 || species==22) && shape==16) ? tigerBackColor(outer,t,u) : outer;
+                tipColor=((species==4 || species==22) && shape==16) ? rootColor : outerHairTip(rootColor,r2);
             }
+            double coat=species==1 ? 1.15D : species==2 ? 0.9D : species==3 ? 0.45D : species==4 ? 0.38D : species==5 ? 0.65D : 1.0D;
+            if (species>=6) coat=species==22 ? .38D : (species==8 || species==9 || species==10 || species==14 || species==17) ? .65D : .28D;
+            if (shape==16 && region<6) coat=.88D;
+            mid=a.add(mid.subtract(a).scale(coat)); tip=a.add(tip.subtract(a).scale(coat));
             if(realistic) {
                 // Local ear-space approximation: gentle sag and a small pull into neighbouring clumps.
                 double center=(Math.floor(a.x/.018)+.5)*.018;
@@ -168,6 +219,15 @@ public final class NaturalEarRenderer {
         }
     }
 
+    // Use the same discrete backing-face colours for fur roots and the skin beneath them.
+    private static int tigerBackColor(int outer,double t,double u) {
+        int row=Math.min(13,Math.max(0,(int)Math.floor(t*14.0D)));
+        int col=Math.min(9,Math.max(0,(int)Math.floor((u+1.0D)*5.0D)));
+        double tc=(row+.5D)/14.0D, uc=2.0D*(col+.5D)/10.0D-1.0D;
+        double spot=1.0D-((tc-.60D)*(tc-.60D)/.040D+uc*uc/.18D);
+        return mixColor(mixColor(outer,0x191715,.86D),0xE7E3DA,smoothUnit(spot));
+    }
+
     private static Vec3 wetEarPoint(Vec3 root,Vec3 point,Vec3 normal,double wet,double weight) {
         double lift=Math.max(0.0D,point.subtract(root).dot(normal));
         return point.add(normal.scale(-lift*0.45D*wet)).add(0,0.004D*wet*weight,0);
@@ -180,10 +240,22 @@ public final class NaturalEarRenderer {
                 : a.scale(1.0-depth).add(c.scale(f)).add(d.scale(depth-f));
     }
 
+    private static void drawEarTufts(PoseStack pose,VertexConsumer out,int light,int outer,double height,double width) {
+        int base=mixColor(outer,0x1B100A,.48D),tip=mixColor(outer,0x100A08,.70D);
+        Vec3 anchor=surface(.94D,0D,height,width,0,false);
+        for(int i=0;i<5;i++) {
+            double t=i-2D;
+            Vec3 root=anchor.add(t*.004D,0D,(i%2)*.003D);
+            Vec3 end=new Vec3(t*.010D,-height-.070D+(Math.abs(t)*.010D),root.z-.002D);
+            double w=.0045D-Math.abs(t)*.0005D;
+            Vec3 x=new Vec3(w,0,0), z=new Vec3(0,0,w);
+            ProceduralTailRenderer.quadUVGradient(pose,out,root.subtract(x),root.add(x),end.add(x.scale(.08D)),end.subtract(x.scale(.08D)),base,tip,light,new Vec3(0,0,-1));
+            ProceduralTailRenderer.quadUVGradient(pose,out,root.subtract(z),root.add(z),end.add(z.scale(.08D)),end.subtract(z.scale(.08D)),base,tip,light,new Vec3(1,0,0));
+        }
+    }
+
     private static Vec3 surface(double t, double u, double h, double w, int shape, boolean back) {
-        double roundedTip=smoothUnit((t-0.68)/0.32);
-        double profile = shape == 4 ? Math.sqrt(Math.max(0.002,1.0-t*t))
-                : Math.max(0.008,Math.pow(1.0-t,0.70-0.20*roundedTip)*(0.93+0.10*Math.sin(Math.PI*t)));
+        double profile = com.yellowfire.faradayears.physics.EarShapes.profile(shape,t);
         double x = u*w*profile;
         double y = -h*t - 0.008*Math.sin(Math.PI*t)*(1.0-u*u);
         double bowl = Math.sin(Math.PI*t)*(1.0-u*u);

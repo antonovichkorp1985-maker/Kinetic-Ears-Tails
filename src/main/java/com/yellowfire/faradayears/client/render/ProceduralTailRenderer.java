@@ -26,6 +26,8 @@ public class ProceduralTailRenderer {
 
     public static boolean IS_IN_GUI_PREVIEW = false;
     public static float GUI_PREVIEW_REAL_YAW = 0.0f;
+    // Limits fur cost and forces a canonical camera only while drawing catalog models.
+    public static boolean IS_IN_CATALOG_PREVIEW = false;
 
     public static void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight,
                               AbstractClientPlayer player,
@@ -63,6 +65,7 @@ public class ProceduralTailRenderer {
 
         double furDistanceSq = player.distanceToSqr(net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition());
         boolean furVisible = FurClientOptions.drawFur() && (IS_IN_GUI_PREVIEW || furDistanceSq < 48.0D*48.0D);
+        if (data.getTailShapeProfile()==20) furVisible=false; // nearly hairless beaver paddle
         boolean furNear = IS_IN_GUI_PREVIEW || furDistanceSq < 24.0D*24.0D;
 
         // Only the rendered emitter changes; the spline, solver and configured profile do not.
@@ -70,6 +73,13 @@ public class ProceduralTailRenderer {
         double coreScale = (IS_IN_GUI_PREVIEW ? 0.50D : 0.50D + 0.50D * smoothstep(32.0D, 48.0D, Math.sqrt(furDistanceSq)));
 
         if (!FurClientOptions.drawFur()) coreScale = 1.0D;
+        // A short coat cannot replace half of the solid radius like a plume can.
+        // Keep the body visible when hairs are tiny and avoid a large LOD pop.
+        int species=data.getTailShapeProfile();
+        double solidWeight=(species==15 || species==19 || species==20) ? 1.0D
+                : (species==6 || species==18 || species==21) ? 0.80D
+                : (species==12 || species==16) ? 0.50D : 0.0D;
+        coreScale=Mth.lerp(solidWeight,coreScale,1.0D);
 
         double bodyYawRad = Math.toRadians(player.yBodyRot);
         Vec3 right = new Vec3(Math.cos(bodyYawRad), 0, Math.sin(bodyYawRad));
@@ -92,6 +102,35 @@ public class ProceduralTailRenderer {
 
         if(!IS_IN_GUI_PREVIEW) com.yellowfire.faradayears.client.TailArrowVisual.render(poseStack,bufferSource,packedLight,player,physics,partialTick);
         poseStack.popPose();
+    }
+
+    /** Renders the same spline/core/fur pipeline used on the player in a neutral
+     * synthetic rest pose. Caller owns the GUI transform and buffer flush. */
+    public static void renderCatalogModel(PoseStack poseStack,MultiBufferSource bufferSource,int packedLight,
+                                          PlayerEarsTailData data,TailPhysicsEngine.TailChainInstance inst) {
+        int activeSegments=Math.max(1,Math.min(TailPhysicsEngine.MAX_PHYSICAL_SEGMENTS,data.getTailSegments()*3));
+        double baseLength=Mth.clamp(data.getTailSegmentLength()/16D*1.22D,.28D,.66D);
+        double step=baseLength/3D, distance=0D;
+        for(int i=0;i<activeSegments;i++) {
+            distance+=com.yellowfire.faradayears.physics.core.PhysicsChain.getSegmentLength(i,activeSegments,step);
+            // A small rest-pose bend reveals volume without representing live physics.
+            double t=(i+1D)/activeSegments;
+            inst.smoothPoints[i]=new Vec3(.12D*distance*t,-distance,.05D*distance*t);
+        }
+        boolean superVolume=data.getTailCount()==10;
+        boolean fur=FurClientOptions.drawFur() && data.getTailShapeProfile()!=20;
+        int species=data.getTailShapeProfile();
+        double solidWeight=(species==15 || species==19 || species==20) ? 1D
+                : (species==6 || species==18 || species==21) ? .80D
+                : (species==12 || species==16) ? .50D : 0D;
+        double coreScale=fur ? Mth.lerp(solidWeight,.50D,1D) : 1D;
+        boolean oldGui=IS_IN_GUI_PREVIEW,oldCatalog=IS_IN_CATALOG_PREVIEW;
+        try {
+            IS_IN_GUI_PREVIEW=true;IS_IN_CATALOG_PREVIEW=true;
+            renderContinuousSplineLayer(poseStack,bufferSource,RenderType.entityCutoutNoCull(TAIL_TEXTURE),fur,false,coreScale,packedLight,
+                    inst,Vec3.ZERO,data,activeSegments,0D,Vec3.ZERO,superVolume?1.28D:1D,superVolume,
+                    new Vec3(1,0,0),new Vec3(0,0,1),0);
+        } finally {IS_IN_CATALOG_PREVIEW=oldCatalog;IS_IN_GUI_PREVIEW=oldGui;}
     }
 
     private static void renderContinuousSplineLayer(PoseStack poseStack, MultiBufferSource bufferSource, RenderType tailRenderType, boolean furVisible, boolean furNear, double coreScale, int packedLight,
@@ -174,6 +213,12 @@ public class ProceduralTailRenderer {
             int baseColor = data.getTailColorPrimary();
             if (core) baseColor = darken(baseColor, 0.86f);
             int c = mixFurColor(baseColor, data.getTailColorSecondary(), colourBlend);
+            if (data.getTailPattern()==1) {
+                c=TigerCoat.color(baseColor,overallT);
+            } else if (data.getTailPattern()==2) {
+                double stripe = Math.sin(overallT * Math.PI * 14.0D);
+                if (stripe > 0.22D) c = mixFurColor(c, 0x211A18, Math.min(0.88D, (stripe-0.22D)*3.0D));
+            }
             color[j] = inst.renderWetness>0 ? darken(c, 1.0f-0.25f*inst.renderWetness) : c;
         }
 
@@ -229,7 +274,8 @@ public class ProceduralTailRenderer {
                     *smoothstep(0.0D,4.0D,j)*smoothstep(0.0D,4.0D,M-1-j)*furWeight;
             for (int i = 0; i < SIDES; i++) {
                 double angle = (Math.PI * 2.0D * i) / SIDES;
-                Vec3 radial = S[j].scale(Math.cos(angle)).add(U[j].scale(Math.sin(angle)));
+                double crossHeight = data.getTailShapeProfile()==20 ? 0.32D : (data.getTailShapeProfile()==18 ? 0.72D : 1.0D);
+                Vec3 radial = S[j].scale(Math.cos(angle)).add(U[j].scale(Math.sin(angle)*crossHeight));
                 double inward=Math.max(0.0D,radial.dot(bendDir));
                 double fill=0.85D*R[j]*bendAmount*inward*inward;
                 V[j][i] = C[j].add(radial.scale(R[j]+fill));
@@ -264,9 +310,9 @@ public class ProceduralTailRenderer {
             final int layerSlot=furLayer;
             final int renderTailCount=data.getTailCount();
             final float furWidthScale=data.getTailScaleX(),furLengthScale=data.getTailScaleZ();
-            final Vec3 cameraPos=net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            final Vec3 cameraPos=IS_IN_CATALOG_PREVIEW ? new Vec3(0, 0, 6) : net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
             java.util.function.BiConsumer<PoseStack,MultiBufferSource> draw=(ps,bs) -> ProceduralFurRenderer.render(ps, bs, furNear, packedLight, inst, C, V, color,
-                SIDES, SUBDIVISIONS, activeSegments, renderTailCount, false, Vec3.ZERO, Vec3.ZERO, cameraPos, layerSlot, furWidthScale, furLengthScale, coreScale);
+                SIDES, SUBDIVISIONS, activeSegments, renderTailCount, false, Vec3.ZERO, Vec3.ZERO, cameraPos, layerSlot, furWidthScale, furLengthScale, coreScale, data.getTailShapeProfile());
             if (!LateFurQueue.submit(poseStack,draw)) draw.accept(poseStack,bufferSource);
         }
     }
@@ -314,6 +360,7 @@ public class ProceduralTailRenderer {
 
     public static double getVisualRadius(PlayerEarsTailData data, int segment, int activeSegments) {
         double t = activeSegments <= 1 ? 0.0D : segment / (double) (activeSegments - 1);
+        if (data.getTailShapeProfile() != 0) return com.yellowfire.faradayears.physics.SpeciesGeometry.radius(data.getTailShapeProfile(), t, data.getTailScaleX());
         double taper = Mth.clamp(data.getTailTaper(), 0.35D, 1.45D);
         double profile = 0.31D * (1.0D - t * t * (1.0D - taper * 0.60D));
         profile *= data.getTailScaleX();
@@ -340,6 +387,14 @@ public class ProceduralTailRenderer {
         vertex(poseStack, c, b, rgb, light, u0, v1, normal);
         vertex(poseStack, c, cpos, rgb, light, u1, v1, normal);
         vertex(poseStack, c, d, rgb, light, u1, v0, normal);
+    }
+
+    static void quadUVFour(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos, Vec3 d,
+                           int ca,int cb,int cc,int cd,int light,Vec3 normal) {
+        vertex(poseStack,c,a,ca,light,0.5f,0.5f,normal);
+        vertex(poseStack,c,b,cb,light,0.5f,0.5f,normal);
+        vertex(poseStack,c,cpos,cc,light,0.5f,0.5f,normal);
+        vertex(poseStack,c,d,cd,light,0.5f,0.5f,normal);
     }
 
     static void quadUVGradient(PoseStack poseStack, VertexConsumer c, Vec3 a, Vec3 b, Vec3 cpos, Vec3 d,
