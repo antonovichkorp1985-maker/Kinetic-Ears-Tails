@@ -1,6 +1,6 @@
 
 
-> **2.4.1:** Supported attacks can hit ears and tails; ordinary non-piercing arrows can visually stick to tails. Install 2.4.1 on both server and clients. See the [changelog](CHANGELOG.md) for limitations.
+> **2.4.2:** Supported attacks can hit ears and tails; ordinary non-piercing arrows can visually stick to tails. Install 2.4.2 on both server and clients. See the [changelog](CHANGELOG.md) for limitations.
 [🇷🇺 Русская версия](README.md) · [📜 Changelog](CHANGELOG.md) · [🚀 Publishing guide](GITHUB_SETUP.md)
 
 
@@ -11,9 +11,8 @@
 ## ✨ Features
 
 ### 🐱 Ears
-* 5 anatomical ear shapes: ★ Ember Tuft, 🦊 Kitsune / 🐱 Cat, 🐺 Wolf, 🐰 Rabbit, 🐻 Bear.
+* Ear shapes include: ★ Ember Tuft, 🦊 Kitsune / 🐱 Cat, 🐺 Wolf, 🐰 Rabbit, 🐻 Bear.
 * True 3D volume: U-shaped shells with hollow cavity and fuzzy inner fur.
-* White bow loops with royal blue streamers (an original ribbon design).
 * Independent left/right ear physics with **async ceiling collision** (3 stages of flattening in low corridors).
 * Rotating 3D hitboxes (`F3+B`) — 6 separate AABBs that follow the head.
 
@@ -26,8 +25,8 @@
 
 ### 🎨 GUI
 * **Orbit camera 3D preview:** LMB-drag rotate, RMB/scroll zoom, MMB/Shift+LMB pan.
-* Presets: Ember Tuft, Ribbon Cat, Fox/Cat, Wolf and Rabbit.
-* Pixel-art texture painting right inside the GUI.
+* Animal presets include Fox, Wolf, Cat, Rabbit, orange and white Tiger, and more.
+* Select ear and tail shapes in visual catalogs with 3D thumbnails; choose tail pattern and colors independently. The unfinished texture-painting tab is hidden.
 * Network sync — other players see your ears and tails (multiplayer!).
 
 ---
@@ -41,7 +40,7 @@ Choose the JAR matching both the Minecraft version and loader.
 
 ## 📥 Installation
 1. Install the matching Forge or NeoForge version listed above.
-2. Copy the matching `KineticEarsTails-<minecraft>-2.1.1.jar` into your `.minecraft/mods/` folder.
+2. Copy the matching `KineticEarsTails-<minecraft>-2.4.2.jar` into your `.minecraft/mods/` folder.
 3. Launch, press **V** (or **G**) in-game to open the customization GUI.
 
 ## 🛠️ Building from source
@@ -79,4 +78,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 See [SECURITY.md](SECURITY.md).
 
 ## 📄 License
-**All Rights Reserved** for current development and releases after 2.4.0, including 2.4.1 — see [LICENSE](LICENSE). Earlier releases made available under MIT, including 2.4.0, retain their [MIT terms](LICENSE-MIT-previous-versions.txt).
+**All Rights Reserved** for current development and releases after 2.4.0, including 2.4.2 — see [LICENSE](LICENSE). Earlier releases made available under MIT, including 2.4.0, retain their [MIT terms](LICENSE-MIT-previous-versions.txt).

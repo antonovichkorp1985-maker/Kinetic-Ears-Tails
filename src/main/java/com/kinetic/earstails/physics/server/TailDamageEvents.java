@@ -9,7 +9,7 @@ public final class TailDamageEvents {
     public static final ServerTailPhysics physics=new ServerTailPhysics();
     @SubscribeEvent public void tick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
-        TailHeatDamage.tick(p, physics.tick(p,ModAttachments.get(p))); TailArrowStore.tick(p);
+        TailHeatDamage.tick(p, physics.tick(p,ModAttachments.get(p))); physics.resolveTailContacts(p); TailArrowStore.tick(p);
     }
     @SubscribeEvent public void logout(PlayerEvent.PlayerLoggedOutEvent event) { if(event.getEntity() instanceof ServerPlayer p) TailArrowStore.clear(p); physics.remove(event.getEntity().getUUID()); com.kinetic.earstails.network.TailAttackPacket.clear(event.getEntity().getUUID()); }
     @SubscribeEvent public void dimension(PlayerEvent.PlayerChangedDimensionEvent event) { if(event.getEntity() instanceof ServerPlayer p) TailArrowStore.clear(p); physics.remove(event.getEntity().getUUID()); }

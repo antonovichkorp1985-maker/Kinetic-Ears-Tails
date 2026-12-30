@@ -80,6 +80,7 @@ public final class ServerTailPhysics {
         public boolean initialized = false;
         public int activeSegments = 12;
         public int activeTails = 1;
+        public long contactTick = Long.MIN_VALUE;
         // ★ 1.3.0: поза сидя/сна — хвост обвивается вокруг ног (реалистичный режим):
         public boolean sitting = false;
         public double sitBlend = 0.0D;
@@ -123,6 +124,7 @@ public final class ServerTailPhysics {
     public PlayerPhysicsData tick(Player player, PlayerEarsTailData data) {
         if (player == null || !player.isAlive() || !data.isShowTail() || !valid(data)) { if (player != null) remove(player.getUUID()); return null; }
         PlayerPhysicsData state = playerData.computeIfAbsent(player.getUUID(), k -> new PlayerPhysicsData());
+        state.contactTick = player.level().getGameTime();
         state.prevRoot = state.root;
             // ★ 1.3.0: детект позы сидя/сна (стулья из мебели, спальники, /sit — ставят Pose.SITTING).
             // Плавный бленд, чтобы хвост «закручивался» и «раскручивался» мягко, а не телепортом:
@@ -325,10 +327,15 @@ public final class ServerTailPhysics {
         double softTissueFraction = superVolumetric ? 1.10D : 0.90D;
         for (int i = 0; i < count; i++) {
             double visualCoreRadius = getVisualRadius(data, i, activeSegments);
-            // У супер-хвоста видимое центральное ядро рендерится с ×1.28; collision envelope
-            // равен ~86% ядра. Декоративные боковые слои в жёсткую коллизию не включаем.
+            // Align the particle radius used by the floor and inter-tail solver with
+            // the visible core; decorative fur remains outside the hard collision.
             chain.particles.get(i).radius = Mth.clamp(
                     visualCoreRadius * softTissueFraction, 0.055D, 0.42D);
+            // Use the configured visible profile, not the floor radius: the
+            // super-volumetric renderer expands its body by 1.28. Fur strands
+            // and LOD are decorative and deliberately do not alter physics.
+            chain.particles.get(i).contactRadius = Mth.clamp(
+                    visualCoreRadius * (superVolumetric ? 1.28D : 1.0D), 0.045D, 0.49D);
         }
     }
 
@@ -367,6 +374,30 @@ public final class ServerTailPhysics {
         return new Vec3(Math.sin(bodyYawRad), down, -Math.cos(bodyYawRad)).normalize();
     }
 
+    /** The later-ticking player resolves each pair once against already-updated peers. */
+    public void resolveTailContacts(Player player) {
+        PlayerPhysicsData current=playerData.get(player.getUUID());
+        if(current==null || !current.initialized || player.isInvisible() || player.isSpectator())return;
+        java.util.List<com.kinetic.earstails.physics.core.TailContactSolver.Group> groups=new java.util.ArrayList<>();
+        java.util.List<PhysicsChain> currentChains=new java.util.ArrayList<>();
+        for(int t=0;t<current.activeTails;t++)currentChains.add(current.tails[t].chain);
+        groups.add(new com.kinetic.earstails.physics.core.TailContactSolver.Group(player.getUUID(),currentChains));
+        java.util.List<PlayerPhysicsData> affected=new java.util.ArrayList<>();
+        affected.add(current);
+        for(Player other:player.level().players()) {
+            if(other==player || !other.isAlive() || other.isInvisible() || other.isSpectator())continue;
+            PlayerPhysicsData state=playerData.get(other.getUUID());
+            if(state==null || !state.initialized || state.contactTick!=current.contactTick)continue;
+            java.util.List<PhysicsChain> chains=new java.util.ArrayList<>();
+            for(int t=0;t<state.activeTails;t++)chains.add(state.tails[t].chain);
+            groups.add(new com.kinetic.earstails.physics.core.TailContactSolver.Group(other.getUUID(),chains));
+            affected.add(state);
+        }
+        com.kinetic.earstails.physics.core.TailContactSolver.resolveForOwner(player.level(),groups,player.getUUID());
+        for(PlayerPhysicsData state:affected) for(int t=0;t<state.activeTails;t++)
+            copyChainToInstance(state.tails[t],state.root,false,state.tails[t].chain.physicsMode==PhysicsChain.MODE_REALISTIC?.30D*state.scareBlend:0D);
+    }
+
     private void copyChainToInstance(TailChainInstance inst, Vec3 root, boolean initializePrevious, double puff) {
         for (int i = 0; i < MAX_PHYSICAL_SEGMENTS; i++) {
             int source = Math.min(i, Math.max(0, inst.chain.particles.size() - 1));
@@ -398,6 +429,7 @@ public final class ServerTailPhysics {
 
     public static double getVisualRadius(PlayerEarsTailData data, int segment, int activeSegments) {
         double t = activeSegments <= 1 ? 0.0D : segment / (double) (activeSegments - 1);
+        if (data.getTailShapeProfile() != 0) return com.kinetic.earstails.physics.SpeciesGeometry.radius(data.getTailShapeProfile(), t, data.getTailScaleX());
         double taper = Mth.clamp(data.getTailTaper(), 0.35D, 1.45D);
         double taperFactor = (taper - 0.35D) / (1.45D - 0.35D);
 

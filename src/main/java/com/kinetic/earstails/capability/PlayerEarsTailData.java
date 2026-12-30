@@ -31,6 +31,11 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     private boolean showTail = true;
     private boolean showEars = true;
     private int earShape = 0;
+    // 0 preserves 2.4.1; 1 fox, 2 wolf, 3 cat, 4 tiger, 5 rabbit.
+    private int speciesProfile = 0;
+    // -1 follows legacy presets. Explicit values are independent of ears and colours.
+    private int tailShapeOverride = -1;
+    private int tailPatternOverride = -1;
     private int tailCount = 10;
     private float tailFanSpread = 24.0f;
     private int tailSegments = 5;
@@ -106,6 +111,9 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.showTail = other.showTail;
         this.showEars = other.showEars;
         this.earShape = other.earShape;
+        this.speciesProfile = other.speciesProfile;
+        this.tailShapeOverride = other.tailShapeOverride;
+        this.tailPatternOverride = other.tailPatternOverride;
         this.tailCount = other.tailCount;
         this.tailFanSpread = other.tailFanSpread;
         this.tailSegments = other.tailSegments;
@@ -173,6 +181,8 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyEmberTuftPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        this.speciesProfile = 0;
         this.showEars = true;
         this.showTail = true;
         this.earShape = 0;
@@ -195,15 +205,18 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyFoxPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        this.speciesProfile = 1;
+        this.earScaleX = 1.0f; this.earScaleY = 1.12f; this.earScaleZ = 1.0f;
         this.showEars = true;
         this.showTail = true;
-        this.earShape = 0;
-        this.tailCount = 10;
+        this.earShape = 7;
+        this.tailCount = 1;
         this.tailFanSpread = 30.0f;
         this.tailSegments = 4;
         this.tailSegmentLength = 5.5f;
         this.tailTaper = 0.85f;
-        this.tailScaleX = 1.0f;
+        this.tailScaleX = 1.10f;
         this.tailRotX = 0.0f;
         this.earColorPrimary = 0xD84B16;
         this.earColorSecondary = 0xFFFFFF;
@@ -217,9 +230,12 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyWolfPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        this.speciesProfile = 2;
+        this.earScaleX = 0.88f; this.earScaleY = 0.9f; this.earScaleZ = 1.0f;
         this.showEars = true;
         this.showTail = true;
-        this.earShape = 0;
+        this.earShape = 7;
         this.tailCount = 1;
         this.tailFanSpread = 30.0f;
         this.tailSegments = 4;
@@ -239,20 +255,23 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyBunnyPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        this.speciesProfile = 5;
+        this.earScaleX = 1.0f; this.earScaleY = 1.0f; this.earScaleZ = 1.0f;
         this.showEars = true;
         this.showTail = true;
-        this.earShape = 1;
+        this.earShape = 13;
         this.tailCount = 1;
         this.tailFanSpread = 20.0f;
         this.tailSegments = 1;
-        this.tailSegmentLength = 4.0f;
+        this.tailSegmentLength = 3.0f;
         this.tailTaper = 1.10f;
-        this.tailScaleX = 0.85f;
+        this.tailScaleX = 0.65f;
         this.tailRotX = 0.0f;
         this.earColorPrimary = 0xE6E6E6;
         this.earColorSecondary = 0xFFB6C1;
         this.tailColorPrimary = 0xE6E6E6;
-        this.tailColorSecondary = 0xFFB6C1;
+        this.tailColorSecondary = 0xF8F8F8;
         this.animate = true;
         this.tailWagAxis = 1;
         this.tailWagAmplitude = 8.0f;
@@ -261,6 +280,8 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyKitsunePreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        this.speciesProfile = 0;
         this.showEars = true;
         this.showTail = true;
         this.earShape = 0;
@@ -283,6 +304,8 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     }
 
     public void applyRibbonCatPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        this.speciesProfile = 0;
         this.showEars = true;
         this.showTail = true;
         this.earShape = 1;
@@ -304,7 +327,69 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         this.tailWagMode = 2;
     }
 
+    public void applyCatPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        applyRibbonCatPreset();
+        this.speciesProfile = 3;
+        this.earShape = 10;
+        this.earScaleX = 0.90f; this.earScaleY = 0.90f; this.earScaleZ = 1.0f;
+        this.tailScaleX = 0.60f;
+        this.tailTaper = 1.10f;
+    }
+
+    public void applyTigerPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        applyCatPreset();
+        this.speciesProfile = 4;
+        this.earShape = 11;
+        this.earScaleX = 1.05f; this.earScaleY = 0.95f;
+        this.tailScaleX = 0.85f;
+        this.tailColorPrimary = 0xDB7927;
+        this.tailColorSecondary = 0xDB7927;
+        this.earColorPrimary = 0xC66C25;
+        this.earColorSecondary = 0xC6B49A;
+    }
+
+    public void applyWhiteTigerPreset() {
+        this.tailShapeOverride = -1; this.tailPatternOverride = -1;
+        applyTigerPreset();
+        this.speciesProfile = 22;
+        this.earShape = 11;
+        this.earColorPrimary = 0xE9E5DF;
+        this.earColorSecondary = 0xB8B2AA;
+        this.tailColorPrimary = 0xEEECE7;
+        this.tailColorSecondary = 0xEEECE7;
+    }
+
+    /** Additional built-in species; independent of GUI page order. */
+    public void applyAnimalPreset(int profile) {
+        if (profile < 6 || profile > 21) return;
+        applyWolfPreset();
+        this.speciesProfile=profile;
+        this.tailCount=1; this.tailTaper=0.9f;
+        switch(profile) {
+            case 6: this.earShape=5; this.earScaleX=1.1f; this.earScaleY=1.05f; this.tailSegments=1; this.tailSegmentLength=3.5f; this.tailScaleX=0.65f; this.earColorPrimary=0xA46E45; this.earColorSecondary=0xE9D8BC; this.tailColorPrimary=0xA46E45; this.tailColorSecondary=0xE9D8BC; break;
+            case 7: this.earShape=12; this.earScaleX=0.72f; this.earScaleY=1.05f; this.tailSegments=5; this.tailSegmentLength=5.4f; this.tailScaleX=0.62f; this.earColorPrimary=0x533725; this.earColorSecondary=0x342014; this.tailColorPrimary=0x533725; this.tailColorSecondary=0x342014; break;
+            case 8: this.earShape=8; this.earScaleX=0.8f; this.earScaleY=0.9f; this.tailSegments=1; this.tailSegmentLength=3.2f; this.tailScaleX=0.72f; this.earColorPrimary=0x684B36; this.earColorSecondary=0x806047; this.tailColorPrimary=0x684B36; this.tailColorSecondary=0x806047; break;
+            case 9: this.earShape=8; this.earScaleX=0.95f; this.earScaleY=0.85f; this.tailSegments=4; this.tailSegmentLength=4.5f; this.tailScaleX=0.8f; this.earColorPrimary=0x88837C; this.earColorSecondary=0xA19B90; this.tailColorPrimary=0x88837C; this.tailColorSecondary=0xA19B90; break;
+            case 10: this.earShape=15; this.earScaleX=0.9f; this.earScaleY=1.05f; this.tailSegments=4; this.tailSegmentLength=5.0f; this.tailScaleX=1.0f; this.earColorPrimary=0xAB5F2E; this.earColorSecondary=0xD99755; this.tailColorPrimary=0xAB5F2E; this.tailColorSecondary=0xD99755; break;
+            case 11: this.earShape=7; this.earScaleX=1.0f; this.earScaleY=0.9f; this.tailSegments=4; this.tailSegmentLength=4.8f; this.tailScaleX=0.8f; this.earColorPrimary=0x9E704C; this.earColorSecondary=0xB9926C; this.tailColorPrimary=0x9E704C; this.tailColorSecondary=0xB9926C; break;
+            case 12: this.earShape=5; this.earScaleX=1.15f; this.earScaleY=0.7f; this.tailSegments=5; this.tailSegmentLength=4.8f; this.tailScaleX=0.6f; this.earColorPrimary=0x7B6D60; this.earColorSecondary=0x241E1B; this.tailColorPrimary=0x7B6D60; this.tailColorSecondary=0x241E1B; break;
+            case 13: this.earShape=5; this.earScaleX=0.95f; this.earScaleY=0.9f; this.tailSegments=1; this.tailSegmentLength=3.6f; this.tailScaleX=0.65f; this.earColorPrimary=0xC3B6A0; this.earColorSecondary=0xDFD2BC; this.tailColorPrimary=0xC3B6A0; this.tailColorSecondary=0xDFD2BC; break;
+            case 14: this.earShape=8; this.earScaleX=1.05f; this.earScaleY=0.8f; this.tailSegments=1; this.tailSegmentLength=3.7f; this.tailScaleX=0.75f; this.earColorPrimary=0xD4CBB8; this.earColorSecondary=0xE3DCCC; this.tailColorPrimary=0xD4CBB8; this.tailColorSecondary=0xE3DCCC; break;
+            case 15: this.earShape=14; this.earScaleX=0.8f; this.earScaleY=0.8f; this.tailSegments=2; this.tailSegmentLength=3.7f; this.tailScaleX=0.52f; this.earColorPrimary=0xD49994; this.earColorSecondary=0xE0ADA8; this.tailColorPrimary=0xD49994; this.tailColorSecondary=0xE0ADA8; break;
+            case 16: this.earShape=11; this.earScaleX=0.95f; this.earScaleY=0.95f; this.tailSegments=5; this.tailSegmentLength=5.1f; this.tailScaleX=0.65f; this.earColorPrimary=0xC9924D; this.earColorSecondary=0x38281D; this.tailColorPrimary=0xC9924D; this.tailColorSecondary=0x38281D; break;
+            case 17: this.earShape=8; this.earScaleX=0.9f; this.earScaleY=0.85f; this.tailSegments=1; this.tailSegmentLength=3.1f; this.tailScaleX=0.75f; this.earColorPrimary=0xE1DDD4; this.earColorSecondary=0xD5D0C7; this.tailColorPrimary=0xE1DDD4; this.tailColorSecondary=0xD5D0C7; break;
+            case 18: this.earShape=6; this.earScaleX=0.7f; this.earScaleY=0.75f; this.tailSegments=4; this.tailSegmentLength=4.7f; this.tailScaleX=0.73f; this.earColorPrimary=0x694B38; this.earColorSecondary=0x7B5A44; this.tailColorPrimary=0x694B38; this.tailColorSecondary=0x7B5A44; break;
+            case 19: this.earShape=9; this.earScaleX=1.2f; this.earScaleY=1.05f; this.tailSegments=5; this.tailSegmentLength=4.2f; this.tailScaleX=0.5f; this.earColorPrimary=0xB79890; this.earColorSecondary=0xC5A8A0; this.tailColorPrimary=0xB79890; this.tailColorSecondary=0xC5A8A0; break;
+            case 20: this.earShape=6; this.earScaleX=0.9f; this.earScaleY=0.9f; this.tailSegments=3; this.tailSegmentLength=4.0f; this.tailScaleX=1.0f; this.earColorPrimary=0x655342; this.earColorSecondary=0x5D4C3C; this.tailColorPrimary=0x292623; this.tailColorSecondary=0x292623; break;
+            case 21: this.earShape=14; this.earScaleX=0.85f; this.earScaleY=0.9f; this.tailSegments=3; this.tailSegmentLength=4.5f; this.tailScaleX=0.58f; this.earColorPrimary=0x63503D; this.earColorSecondary=0x30271F; this.tailColorPrimary=0x63503D; this.tailColorSecondary=0x30271F; break;
+            default: throw new IllegalArgumentException("unknown animal profile");
+        }
+    }
+
     public void resetTailOnly() {
+        this.tailShapeOverride = 0; this.tailPatternOverride = 0;
         this.showTail = true;
         this.tailCount = 10;
         this.tailFanSpread = 24.0f;
@@ -386,6 +471,9 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         nbt.putBoolean("ShowTail", showTail);
         nbt.putBoolean("ShowEars", showEars);
         nbt.putInt("EarShape", earShape);
+        nbt.putInt("SpeciesProfile", speciesProfile);
+        nbt.putString("TailShapeId", com.kinetic.earstails.appearance.AppearancePartCatalog.tailId(tailShapeOverride));
+        nbt.putInt("TailPatternOverride", tailPatternOverride);
         nbt.putInt("TailCount", tailCount);
         nbt.putFloat("TailFanSpread", tailFanSpread);
         nbt.putInt("TailSegments", tailSegments);
@@ -457,6 +545,9 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
         if (nbt.contains("ShowTail")) showTail = nbt.getBoolean("ShowTail");
         if (nbt.contains("ShowEars")) showEars = nbt.getBoolean("ShowEars");
         if (nbt.contains("EarShape")) earShape = nbt.getInt("EarShape");
+        speciesProfile = nbt.contains("SpeciesProfile") ? Math.max(0, Math.min(22, nbt.getInt("SpeciesProfile"))) : 0;
+        tailShapeOverride = nbt.contains("TailShapeId") ? com.kinetic.earstails.appearance.AppearancePartCatalog.tailProfile(nbt.getString("TailShapeId")) : -1;
+        tailPatternOverride = nbt.contains("TailPatternOverride") ? Math.max(-1, Math.min(2, nbt.getInt("TailPatternOverride"))) : -1;
         if (nbt.contains("TailCount")) tailCount = nbt.getInt("TailCount");
         if (nbt.contains("TailFanSpread")) tailFanSpread = nbt.getFloat("TailFanSpread");
         if (nbt.contains("TailSegments")) tailSegments = nbt.getInt("TailSegments");
@@ -533,6 +624,38 @@ public class PlayerEarsTailData implements INBTSerializable<CompoundTag> {
     public void setShowTail(boolean s) { this.showTail = s; }
     public boolean isShowEars() { return showEars; }
     public void setShowEars(boolean s) { this.showEars = s; }
+    public int getSpeciesProfile() { return speciesProfile; }
+    public int getTailShapeOverride() { return tailShapeOverride; }
+    public void setTailShapeOverride(int value) { tailShapeOverride = Math.max(-1, Math.min(21, value)); }
+    public int getTailShapeProfile() { return tailShapeOverride < 0 ? speciesProfile : tailShapeOverride; }
+    /** A form sets its matching length/width defaults, without changing ears, coat,
+     * number of tails, physics or wag. The player can still edit dimensions later. */
+    public void selectTailShape(int shape) {
+        setTailShapeOverride(shape);
+        if(shape<0 || shape>21)return;
+        PlayerEarsTailData t=tailShapeDefaults(shape);
+        tailSegments=t.tailSegments; tailSegmentLength=t.tailSegmentLength;
+        tailScaleX=t.tailScaleX; tailTaper=t.tailTaper;
+    }
+    public static PlayerEarsTailData tailShapeDefaults(int shape) {
+        PlayerEarsTailData t=new PlayerEarsTailData();
+        switch(shape) {
+            case 1: t.applyFoxPreset(); break;
+            case 2: t.applyWolfPreset(); break;
+            case 3: t.applyCatPreset(); break;
+            case 4: t.applyTigerPreset(); break;
+            case 5: t.applyBunnyPreset(); break;
+            default: if(shape>=6 && shape<=21)t.applyAnimalPreset(shape);
+        }
+        return t;
+    }
+    public int getTailPatternOverride() { return tailPatternOverride; }
+    public void setTailPatternOverride(int value) { tailPatternOverride = Math.max(-1, Math.min(2, value)); }
+    public int getTailPattern() {
+        if (tailPatternOverride >= 0) return tailPatternOverride;
+        return speciesProfile == 4 || speciesProfile == 22 ? 1 : speciesProfile == 9 ? 2 : 0;
+    }
+
     public int getEarShape() { return earShape; }
     public void setEarShape(int s) { this.earShape = s; }
     public int getTailCount() { return tailCount; }

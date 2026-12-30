@@ -48,6 +48,7 @@ public class ClientEvents {
         @SubscribeEvent
         public static void onClientTick(ClientTickEvent.Post event) {
             Minecraft mc = Minecraft.getInstance();
+            PlayerAppearanceSync.tick();
             if (mc.level != null) {
                 // ★ 1.3.0 ОПТИМИЗАЦИЯ: раз в 5 секунд чистим данные ушедших игроков (анти-утечка)…
                 boolean doPrune = mc.player != null && mc.player.tickCount % 100 == 0;
@@ -62,6 +63,7 @@ public class ClientEvents {
                     }
                     if (doPrune) present.add(player.getUUID());
                 }
+                TailPhysicsEngine.INSTANCE.resolveTailContacts(mc.level.players());
                 if (doPrune) {
                     TailPhysicsEngine.INSTANCE.pruneMissing(present);
                 }

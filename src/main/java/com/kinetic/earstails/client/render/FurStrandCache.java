@@ -39,14 +39,17 @@ final class FurStrandCache {
     private double[] anchor;private double lastWet;
     /** Begin once per rendered tick.  Reset on topology/settings, gaps, or teleports. */
     boolean begin(long tick,int newKey,Vec3[] centers,Vec3[][] mesh,double wet,boolean springsSettled){
-        if(valid && tick==lastTick && key==newKey)return false;
-        boolean continuous=valid && key==newKey && tick==lastTick+1 && centerDistanceSq(centers[0])<4.0;
+        // The body mesh already represents this frame's partial tick. Reuse only
+        // a settled snapshot whose entire emitter still matches, even within one tick.
+        if(valid && tick==lastTick && key==newKey && samePose(centers,mesh)
+                && Math.abs(wet-lastWet)<1e-5 && springsSettled) return false;
+        boolean continuous=valid && key==newKey && (tick==lastTick || tick==lastTick+1) && centerDistanceSq(centers[0])<4.0;
         boolean unchanged=continuous && samePose(centers,mesh) && Math.abs(wet-lastWet)<1e-5 && springsSettled;
         quiet=unchanged ? quiet+1 : 0;
         if(quiet>=8 && sleepTick!=Long.MIN_VALUE && tick-sleepTick<20){lastTick=tick;sleeping=true;return false;}
         sleeping=false;
         if(!unchanged || quiet>=8) sleepTick=tick;
-        Frame temp=prev;prev=cur;cur=temp;cur.reset();interpolate=continuous;
+        Frame temp=prev;prev=cur;cur=temp;cur.reset();interpolate=false; // snapshots are already interpolated to the same frame as the core
         lastTick=tick;key=newKey;lastWet=wet;remember(centers,mesh);valid=true;return true;
     }
     private double centerDistanceSq(Vec3 p){if(anchor==null)return Double.POSITIVE_INFINITY;double x=p.x-anchor[0],y=p.y-anchor[1],z=p.z-anchor[2];return x*x+y*y+z*z;}

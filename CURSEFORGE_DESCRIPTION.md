@@ -9,7 +9,7 @@ Kinetic Ears & Tails is a Minecraft mod featuring customizable 3D ears, physics-
 - Customize tail length, thickness, movement and position; choose Off, Realistic or Custom tail-wag modes.
 - Procedural fur covers tails and ears, including inner ear down and tufts. Local fur settings offer density and style controls.
 - Fur can become wet in water or rain and dry over time; nearby heat can speed up drying.
-- Open the in-game customization screen with **V** for a 3D preview and presets.
+- Open the in-game customization screen with **V** for animal presets, an interactive 3D preview and visual ear and tail shape catalogs.
 
 ## Gameplay and multiplayer
 
@@ -25,11 +25,11 @@ For multiplayer, install the matching version on the server and participating cl
 - **Minecraft 1.20.1:** Forge 47.x, Java 17
 - **Minecraft 1.21.1:** NeoForge 21.1.x, Java 21
 
-Download a file matching both the game version and loader. Ear hitboxes and server-side tail positions are approximations; individual fur hairs are visual only. Compatibility with every modded damage source is not guaranteed. Custom texture editing and UVs remain works in progress; shaders and transparent objects can cause rendering artifacts. First-person body-mod integration is experimental on 1.21.1, with no dedicated Forge integration.
+Download a file matching both the game version and loader. Ear hitboxes and server-side tail positions are approximations; individual fur hairs are visual only. Compatibility with every modded damage source is not guaranteed. The unfinished texture-painting tab is hidden; saved texture data is retained. Custom texture editing and UVs remain works in progress; shaders and transparent objects can cause rendering artifacts. First-person body-mod integration is experimental on 1.21.1, with no dedicated Forge integration.
 
 ## License and source
 
-**All Rights Reserved** applies to current development and releases after **2.4.0**, including **2.4.1**. Earlier releases made available under the MIT License, including **2.4.0**, retain their original MIT terms; previously granted rights are not revoked. Any separately licensed third-party components remain subject to their own licenses.
+**All Rights Reserved** applies to current development and releases after **2.4.0**, including **2.4.2**. Earlier releases made available under the MIT License, including **2.4.0**, retain their original MIT terms; previously granted rights are not revoked. Any separately licensed third-party components remain subject to their own licenses.
 
 For the complete terms, see [LICENSE](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/blob/main/LICENSE) and [the previous MIT license](https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/blob/main/LICENSE-MIT-previous-versions.txt).
 

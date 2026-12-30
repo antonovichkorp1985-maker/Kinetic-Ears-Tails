@@ -36,12 +36,24 @@ public class KineticEarsTailsMod {
     }
 
     @SubscribeEvent
+    public void onRespawn(PlayerEvent.PlayerRespawnEvent event) { syncSelfAndObservers(event.getEntity()); }
+
+    @SubscribeEvent
+    public void onDimensionChange(PlayerEvent.PlayerChangedDimensionEvent event) { syncSelfAndObservers(event.getEntity()); }
+
+    private void syncSelfAndObservers(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            ModPacketHandler.sendToAllTracking(new SyncEarsTailPacket(serverPlayer.getUUID(),ModAttachments.get(serverPlayer).saveNBTData()),serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
     public void onStartTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof Player targetPlayer && event.getEntity() instanceof ServerPlayer observer) {
             if(targetPlayer instanceof ServerPlayer target) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(observer, new com.kinetic.earstails.network.SyncEarsTailPacket(target.getUUID(),com.kinetic.earstails.physics.server.TailArrowStore.packet(target)));
             PlayerEarsTailData data = ModAttachments.get(targetPlayer);
             CompoundTag tag = data.saveNBTData();
-            ModPacketHandler.sendToAllTracking(new SyncEarsTailPacket(targetPlayer.getUUID(), tag), observer);
+            net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(observer, new SyncEarsTailPacket(targetPlayer.getUUID(), tag));
         }
     }
 }

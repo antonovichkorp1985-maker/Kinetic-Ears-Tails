@@ -54,3 +54,10 @@ jar {
         ])
     }
 }
+
+// Test environment: use NeoForm binary patches without generating decompiled sources.
+tasks.named('createMinecraftArtifacts') {
+    disableRecompilation = true
+    gameSourcesArtifact.set((File)null)
+    gameJarWithSourcesArtifact.set((File)null)
+}

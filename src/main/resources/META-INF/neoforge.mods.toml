@@ -5,20 +5,11 @@ issueTrackerURL="https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails/
 
 [[mods]]
 modId="faradayears"
-version="2.4.1"
+version="2.4.2"
 displayName="Kinetic Ears & Tails"
 displayURL="https://github.com/antonovichkorp1985-maker/Kinetic-Ears-Tails"
 authors="ChemistryCat"
-description='''
-Косметический мод для Minecraft 1.21.1 NeoForge с настраиваемыми 3D-ушами, физическими хвостами и редактором текстур.
-Особенности:
- - Интерактивное GUI кастомизации по нажатию клавиши (по умолчанию 'V')
- - Пресеты: Огненные кисточки, Лис/Котик, Волк, Кролик, Кицунэ, Кот с бантом
- - Точная настройка размеров, углов поворота и смещения ушек и хвоста
- - Физический хвост (Verlet + PBD) с коллизиями о землю и блоки; 2 режима: Классика / Реалистичная скелетно-мышечная
- - Кастомная текстура 64x64 (единый лист ушек и хвоста) с пиксельным редактором в GUI и подсказкой зон
- - Синхронизация между игроками по сети (мультиплеер!)
-'''
+description='''Kinetic Ears & Tails adds customizable 3D ears, physically simulated tails, animal presets, a visual part catalog and multiplayer appearance synchronization.'''
 
 [[dependencies.faradayears]]
     modId="neoforge"

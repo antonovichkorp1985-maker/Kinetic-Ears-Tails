@@ -1,4 +1,5 @@
 package com.kinetic.earstails.client.gui;
+import com.kinetic.earstails.physics.TailPhysicsEngine;
 
 import com.kinetic.earstails.ModAttachments;
 import com.kinetic.earstails.capability.PlayerEarsTailData;
@@ -34,8 +35,14 @@ public class EarsTailCustomizationScreen extends Screen {
     // * 2.1.5.1: пока экран открыт и есть несохранённые правки, клиент игнорирует
     //   собственную серверную синхронизацию, чтобы сервер не перетирал изменения.
     private static volatile boolean guiDirty = false;
+    private boolean syncPending = false;
+    private int syncCooldown = 0;
     public static boolean hasUnsavedChanges() { return guiDirty; }
     private int activeTab = 0; // 0 = Пресеты, 1 = Ушки, 2 = Хвост, 3 = Текстура
+    private int presetPage = 0;
+    private int tailCatalogPage = 0;
+    private int earCatalogPage = 0;
+    private final TailPhysicsEngine.TailChainInstance[] catalogModels = new TailPhysicsEngine.TailChainInstance[4];
 
     private TextureCanvasWidget canvasWidget;
     /** Local draft is loaded once. Rebuilding widgets must never overwrite a just-clicked value. */
@@ -51,6 +58,7 @@ public class EarsTailCustomizationScreen extends Screen {
 
     public EarsTailCustomizationScreen() {
         super(Component.translatable("gui.faradayears.title"));
+        guiDirty = false; // a new screen starts a new draft, even after a disconnect
     }
 
     @Override
@@ -81,39 +89,79 @@ public class EarsTailCustomizationScreen extends Screen {
         /* Pouch prototype intentionally hidden from public releases.
         addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.tab.pouch"), b -> switchTab(5)).bounds(panelLeft + 158, 16, 50, 20).build());
         */
-        addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.tab.texture"), b -> switchTab(3)).bounds(panelLeft + 110, 16, 48, 20).build());
 
         if (activeTab == 0) {
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.preset.faraday"), b -> {
-                localData.applyEmberTuftPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }).bounds(panelLeft, topPos, btnWidth, 22).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.preset.fox"), b -> {
-                localData.applyFoxPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }).bounds(panelLeft, topPos + 26, btnWidth, 20).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.preset.wolf"), b -> {
-                localData.applyWolfPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }).bounds(panelLeft, topPos + 48, btnWidth, 20).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.preset.bunny"), b -> {
-                localData.applyBunnyPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }).bounds(panelLeft, topPos + 70, btnWidth, 20).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.preset.kitsune"), b -> {
-                localData.applyKitsunePreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }).bounds(panelLeft, topPos + 92, btnWidth, 20).build());
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.preset.ribbon_cat"), b -> {
-                localData.applyRibbonCatPreset();
-                applyLiveUpdate();
-                requestWidgetRebuild();
-            }).bounds(panelLeft, topPos + 114, btnWidth, 20).build());
+            int half=(btnWidth-4)/2;
+            if (presetPage == 0) {
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.faraday"), b -> { localData.applyEmberTuftPreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 0, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.fox"), b -> { localData.applyFoxPreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 0, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.wolf"), b -> { localData.applyWolfPreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 22, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.bunny"), b -> { localData.applyBunnyPreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 22, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.tiger"), b -> { localData.applyTigerPreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 44, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.white_tiger"), b -> { localData.applyWhiteTigerPreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 44, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.cat"), b -> { localData.applyCatPreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 66, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.kitsune"), b -> { localData.applyKitsunePreset(); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 66, half, 20).build());
+            }
+            if (presetPage == 1) {
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.deer"), b -> { localData.applyAnimalPreset(6); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 0, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.horse"), b -> { localData.applyAnimalPreset(7); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 0, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.bear"), b -> { localData.applyAnimalPreset(8); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 22, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.raccoon"), b -> { localData.applyAnimalPreset(9); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 22, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.squirrel"), b -> { localData.applyAnimalPreset(10); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 44, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.dog"), b -> { localData.applyAnimalPreset(11); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 44, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.cow"), b -> { localData.applyAnimalPreset(12); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 66, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.goat"), b -> { localData.applyAnimalPreset(13); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 66, half, 20).build());
+            }
+            if (presetPage == 2) {
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.sheep"), b -> { localData.applyAnimalPreset(14); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 0, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.pig"), b -> { localData.applyAnimalPreset(15); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 0, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.lion"), b -> { localData.applyAnimalPreset(16); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 22, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.panda"), b -> { localData.applyAnimalPreset(17); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 22, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.otter"), b -> { localData.applyAnimalPreset(18); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 44, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.mouse"), b -> { localData.applyAnimalPreset(19); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 44, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.beaver"), b -> { localData.applyAnimalPreset(20); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos + 66, half, 20).build());
+                addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.animal.boar"), b -> { localData.applyAnimalPreset(21); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft + half + 4, topPos + 66, half, 20).build());
+            }
+            addRenderableWidget(Button.builder(Component.literal("< " + (presetPage+1) + "/3"), b -> { presetPage=(presetPage+2)%3; requestWidgetRebuild(); }).bounds(panelLeft, topPos+90, half, 20).build());
+            addRenderableWidget(Button.builder(Component.literal((presetPage+1) + "/3 >"), b -> { presetPage=(presetPage+1)%3; requestWidgetRebuild(); }).bounds(panelLeft+half+4, topPos+90, half, 20).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.ear_catalog.open"), b -> switchTab(7)).bounds(panelLeft, topPos+114, half, 20).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.catalog.open"), b -> switchTab(6)).bounds(panelLeft+half+4, topPos+114, half, 20).build());
+        } else if (activeTab == 6) {
+            // The first entry follows the old preset, then stable tail profile IDs.
+            int rows=catalogRows(), total=com.kinetic.earstails.appearance.AppearancePartCatalog.tailCount()+1;
+            int pages=(total+rows-1)/rows;
+            tailCatalogPage=Math.max(0,Math.min(pages-1,tailCatalogPage));
+            for(int row=0;row<rows;row++) {
+                final int shape=tailCatalogPage*rows+row-1;
+                if(shape>=total-1)break;
+                String key=shape<0 ? "gui.faradayears.catalog.follow" : "gui.faradayears.catalog.shape."+com.kinetic.earstails.appearance.AppearancePartCatalog.tailName(shape);
+                String name=Component.translatable(key).getString();
+                boolean selected=localData.getTailShapeOverride()==shape;
+                addRenderableWidget(Button.builder(Component.literal("           " + name + (selected ? "  *" : "")), b -> { localData.selectTailShape(shape); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos+row*48, btnWidth, 46).build());
+            }
+            int controlsY=topPos+rows*48;
+            addRenderableWidget(Button.builder(Component.literal("< " + (tailCatalogPage+1) + "/" + pages), b -> { tailCatalogPage=(tailCatalogPage+pages-1)%pages; requestWidgetRebuild(); }).bounds(panelLeft, controlsY, 95, 18).build());
+            addRenderableWidget(Button.builder(Component.literal((tailCatalogPage+1) + "/" + pages + " >"), b -> { tailCatalogPage=(tailCatalogPage+1)%pages; requestWidgetRebuild(); }).bounds(panelLeft+100, controlsY, 95, 18).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.catalog.pattern", Component.translatable("gui.faradayears.catalog.pattern."+(localData.getTailPatternOverride()+1))), b -> { localData.setTailPatternOverride(localData.getTailPatternOverride()>=2 ? -1 : localData.getTailPatternOverride()+1); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, controlsY+20, 195, 18).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.catalog.base"), b -> { localData.setTailColorPrimary(nextCatalogColor(localData.getTailColorPrimary())); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, controlsY+40, 95, 18).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.catalog.tip"), b -> { localData.setTailColorSecondary(nextCatalogColor(localData.getTailColorSecondary())); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft+100, controlsY+40, 95, 18).build());
+        } else if (activeTab == 7) {
+            int rows=catalogRows(), pages=(16+rows-1)/rows;
+            earCatalogPage=Math.max(0,Math.min(pages-1,earCatalogPage));
+            for(int row=0;row<rows;row++) {
+                final int shape=earCatalogPage*rows+row;
+                if(shape>=16)break;
+                String name=Component.translatable(getEarShapeKey(shape)).getString();
+                if(font.width(name)>104)name=font.plainSubstrByWidth(name,94)+"…";
+                boolean selected=localData.getEarShape()==shape;
+                addRenderableWidget(Button.builder(Component.literal("           " + name + (selected ? "  *" : "")), b -> { localData.setEarShape(shape); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, topPos+row*48, btnWidth, 46).build());
+            }
+            int cy=topPos+rows*48;
+            addRenderableWidget(Button.builder(Component.literal("< " + (earCatalogPage+1) + "/" + pages), b -> { earCatalogPage=(earCatalogPage+pages-1)%pages; requestWidgetRebuild(); }).bounds(panelLeft, cy, 95, 18).build());
+            addRenderableWidget(Button.builder(Component.literal((earCatalogPage+1) + "/" + pages + " >"), b -> { earCatalogPage=(earCatalogPage+1)%pages; requestWidgetRebuild(); }).bounds(panelLeft+100, cy, 95, 18).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.ear_catalog.back"), b -> { switchTab(1); }).bounds(panelLeft, cy+20, 195, 18).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.ear_catalog.outer"), b -> { localData.setEarColorPrimary(nextCatalogColor(localData.getEarColorPrimary())); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft, cy+40, 95, 18).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.ear_catalog.inner"), b -> { localData.setEarColorSecondary(nextCatalogColor(localData.getEarColorSecondary())); applyLiveUpdate(); requestWidgetRebuild(); }).bounds(panelLeft+100, cy+40, 95, 18).build());
         } else if (activeTab == 1) {
             addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.ears.show", onOff(localData.isShowEars())), b -> {
                 localData.setShowEars(!localData.isShowEars());
@@ -121,11 +169,7 @@ public class EarsTailCustomizationScreen extends Screen {
                 applyLiveUpdate();
             }).bounds(panelLeft, topPos, btnWidth, 20).build());
 
-            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.ears.shape", Component.translatable(getEarShapeKey(localData.getEarShape()))), b -> {
-                localData.setEarShape((localData.getEarShape() + 1) % 4);
-                b.setMessage(Component.translatable("gui.faradayears.ears.shape", Component.translatable(getEarShapeKey(localData.getEarShape()))));
-                applyLiveUpdate();
-            }).bounds(panelLeft, topPos + 22, btnWidth, 20).build());
+            addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.ear_catalog.open"), b -> switchTab(7)).bounds(panelLeft, topPos+22, btnWidth, 20).build());
 
             addRenderableWidget(new CustomSlider(panelLeft, topPos + 46, btnWidth, 18, "slider.faradayears.ear_rot_z", -45.0f, 45.0f, localData.getEarRotZ(), val -> { localData.setEarRotZ(val); applyLiveUpdate(); }));
             addRenderableWidget(new CustomSlider(panelLeft, topPos + 66, btnWidth, 18, "slider.faradayears.ear_rot_x", -45.0f, 45.0f, localData.getEarRotX(), val -> { localData.setEarRotX(val); applyLiveUpdate(); }));
@@ -332,7 +376,6 @@ public class EarsTailCustomizationScreen extends Screen {
             requestWidgetRebuild();
         }).bounds(bottomMargin + bottomWidth + bottomGap, bottomY, bottomWidth, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.faradayears.save_close"), b -> {
-            saveAndSendToServer();
             onClose();
         }).bounds(bottomMargin + (bottomWidth + bottomGap) * 2, bottomY, bottomWidth, 20).build());
 
@@ -365,6 +408,18 @@ public class EarsTailCustomizationScreen extends Screen {
             case 1 -> "gui.faradayears.ear_shape.1";
             case 2 -> "gui.faradayears.ear_shape.2";
             case 3 -> "gui.faradayears.ear_shape.3";
+            case 4 -> "gui.faradayears.ear_shape.4";
+            case 5 -> "gui.faradayears.ear_shape.5";
+            case 6 -> "gui.faradayears.ear_shape.6";
+            case 7 -> "gui.faradayears.ear_shape.7";
+            case 8 -> "gui.faradayears.ear_shape.8";
+            case 9 -> "gui.faradayears.ear_shape.9";
+            case 10 -> "gui.faradayears.ear_shape.10";
+            case 11 -> "gui.faradayears.ear_shape.11";
+            case 12 -> "gui.faradayears.ear_shape.12";
+            case 13 -> "gui.faradayears.ear_shape.13";
+            case 14 -> "gui.faradayears.ear_shape.14";
+            case 15 -> "gui.faradayears.ear_shape.15";
             default -> "gui.faradayears.ear_shape.0";
         };
     }
@@ -406,8 +461,92 @@ public class EarsTailCustomizationScreen extends Screen {
         };
     }
 
+    private int catalogRows() { return Math.max(1,Math.min(4,(height-42-28-80)/48)); }
+    private static int nextCatalogColor(int current) {
+        int[] colors={0x262220,0xECE8DF,0xC58140,0x8B5A3C,0xB7B0A8,0xDB7927,0xF2D18D,0xB57F81,0x446080,0x5D7E4A};
+        for(int i=0;i<colors.length;i++)if(colors[i]==(current&0xFFFFFF))return colors[(i+1)%colors.length];
+        return colors[0];
+    }
+
+    private void drawEarCatalog(GuiGraphics guiGraphics) {
+        int panelLeft=width/2-25,rows=catalogRows();
+        guiGraphics.flush();
+        for(int row=0;row<rows;row++) {
+            int shape=earCatalogPage*rows+row;
+            if(shape>=16)break;
+            int effective=com.kinetic.earstails.physics.EarShapes.effective(shape,localData.getSpeciesProfile());
+            float zoom=(float)Math.min(125D,34D/(com.kinetic.earstails.physics.EarShapes.height(effective)+(shape==0 ? .08D : 0D)));
+            net.minecraft.client.Minecraft mc=net.minecraft.client.Minecraft.getInstance();
+            double gs=mc.getWindow().getGuiScale();
+            RenderSystem.enableScissor((int)((panelLeft+2)*gs),(int)(mc.getWindow().getHeight()-(42+row*48+46)*gs),(int)(66*gs),(int)(46*gs));
+            guiGraphics.pose().pushPose();
+            try {
+                RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT,net.minecraft.client.Minecraft.ON_OSX);
+                RenderSystem.enableDepthTest();
+                guiGraphics.pose().translate(panelLeft+34,42+row*48+40,150D);
+                guiGraphics.pose().scale(zoom,zoom,zoom);
+                guiGraphics.pose().mulPose(com.mojang.math.Axis.YP.rotationDegrees(198F));
+                net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers=mc.renderBuffers().bufferSource();
+                com.mojang.blaze3d.vertex.VertexConsumer out=buffers.getBuffer(net.minecraft.client.renderer.RenderType.entityCutoutNoCull(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("faradayears","textures/entity/natural_ears_white.png")));
+                com.kinetic.earstails.client.render.NaturalEarRenderer.renderCatalogEar(guiGraphics.pose(),out,15728880,localData,shape);
+                buffers.endBatch();
+            } finally {
+                guiGraphics.pose().popPose();
+                RenderSystem.disableScissor();
+                RenderSystem.disableDepthTest();
+                Lighting.setupFor3DItems();
+            }
+        }
+        int cy=42+rows*48+40;
+        guiGraphics.fill(panelLeft+5,cy+4,panelLeft+14,cy+14,0xFF000000 | (localData.getEarColorPrimary() & 0xFFFFFF));
+        guiGraphics.fill(panelLeft+105,cy+4,panelLeft+114,cy+14,0xFF000000 | (localData.getEarColorSecondary() & 0xFFFFFF));
+    }
+
+    private void drawTailCatalog(GuiGraphics guiGraphics) {
+        int panelLeft=width/2-25, rows=catalogRows();
+        guiGraphics.flush();
+        for(int row=0;row<rows;row++) {
+            int shape=tailCatalogPage*rows+row-1;
+            if(shape>=com.kinetic.earstails.appearance.AppearancePartCatalog.tailCount())break;
+            PlayerEarsTailData preview=new PlayerEarsTailData();
+            preview.copyFrom(localData);
+            if(shape>=0)preview.selectTailShape(shape);
+            if(catalogModels[row]==null)catalogModels[row]=new TailPhysicsEngine.TailChainInstance();
+            int x=panelLeft+28,y=42+row*48+7;
+            double nominal=Math.max(.28D,Math.min(.66D,preview.getTailSegmentLength()/16D*1.22D))*Math.max(1,preview.getTailSegments());
+            float zoom=(float)Math.min(34D,32D/Math.max(.55D,nominal));
+            net.minecraft.client.Minecraft mc=net.minecraft.client.Minecraft.getInstance();
+            double gs=mc.getWindow().getGuiScale();
+            RenderSystem.enableScissor((int)((panelLeft+2)*gs),(int)(mc.getWindow().getHeight()-(42+row*48+46)*gs),(int)(66*gs),(int)(46*gs));
+            guiGraphics.pose().pushPose();
+            try {
+                RenderSystem.clear(org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, net.minecraft.client.Minecraft.ON_OSX);
+                RenderSystem.enableDepthTest();
+                guiGraphics.pose().translate(x,y,150D);
+                guiGraphics.pose().scale(zoom,-zoom,zoom);
+                guiGraphics.pose().mulPose(com.mojang.math.Axis.ZP.rotationDegrees(-15.0F));
+                guiGraphics.pose().mulPose(com.mojang.math.Axis.XP.rotationDegrees(15.0F));
+                net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers=mc.renderBuffers().bufferSource();
+                ProceduralTailRenderer.renderCatalogModel(guiGraphics.pose(),buffers,15728880,preview,catalogModels[row]);
+                buffers.endBatch();
+            } finally {
+                guiGraphics.pose().popPose();
+                RenderSystem.disableScissor();
+                RenderSystem.disableDepthTest();
+                Lighting.setupFor3DItems();
+            }
+        }
+        int cy=42+rows*48+40;
+        guiGraphics.fill(panelLeft+5,cy+4,panelLeft+14,cy+14,0xFF000000 | (localData.getTailColorPrimary() & 0xFFFFFF));
+        guiGraphics.fill(panelLeft+105,cy+4,panelLeft+114,cy+14,0xFF000000 | (localData.getTailColorSecondary() & 0xFFFFFF));
+    }
+
     private void switchTab(int tab) {
         if (this.activeTab != tab) {
+            if (this.activeTab == 3 && canvasWidget != null) {
+                localData.setCustomTextureBase64(canvasWidget.exportToBase64());
+                applyLiveUpdate();
+            }
             this.activeTab = tab;
             requestWidgetRebuild();
         }
@@ -425,6 +564,11 @@ public class EarsTailCustomizationScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
+        if (syncCooldown > 0) syncCooldown--;
+        if (syncPending && syncCooldown == 0) {
+            sendDraftToServer();
+            syncCooldown = 5;
+        }
         if (widgetRebuildRequested) {
             widgetRebuildRequested = false;
             this.init();
@@ -433,24 +577,31 @@ public class EarsTailCustomizationScreen extends Screen {
 
     private void applyLiveUpdate() {
         guiDirty = true;
+        syncPending = true;
         if (Minecraft.getInstance().player != null) {
             PlayerEarsTailData data = ModAttachments.get(Minecraft.getInstance().player);
             data.copyFrom(localData);
         }
     }
 
-    private void saveAndSendToServer() {
-        if (Minecraft.getInstance().player != null) {
-            if (canvasWidget != null && activeTab == 3) {
-                localData.setCustomTextureBase64(canvasWidget.exportToBase64());
-                // Пользователь нарисовал текстуру и сохраняет — включаем её применение автоматически:
-                localData.setCustomTextureEnabled(true);
-            }
-            PlayerEarsTailData data = ModAttachments.get(Minecraft.getInstance().player);
-            data.copyFrom(localData);
-            net.minecraft.nbt.CompoundTag tag = data.saveNBTData();
-            com.kinetic.earstails.network.ModPacketHandler.sendToServer(new com.kinetic.earstails.network.SyncEarsTailPacket(Minecraft.getInstance().player.getUUID(), tag));
+    private void sendDraftToServer() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.getConnection() == null) return;
+        ModAttachments.get(mc.player).copyFrom(localData);
+        com.kinetic.earstails.network.ModPacketHandler.sendToServer(new com.kinetic.earstails.network.SyncEarsTailPacket(mc.player.getUUID(), localData.saveNBTData()));
+        syncPending = false;
+    }
+
+    @Override
+    public void onClose() {
+        if (canvasWidget != null && activeTab == 3) {
+            localData.setCustomTextureBase64(canvasWidget.exportToBase64());
+            localData.setCustomTextureEnabled(true);
+            syncPending = true;
         }
+        if (syncPending || guiDirty) sendDraftToServer();
+        guiDirty = false;
+        super.onClose();
     }
 
     private void exportCustom2StripTemplateToDisk(Button b) {
@@ -605,6 +756,8 @@ public class EarsTailCustomizationScreen extends Screen {
         }
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
+        if(activeTab==6)drawTailCatalog(guiGraphics);
+        if(activeTab==7)drawEarCatalog(guiGraphics);
     }
 
     public static void renderCustomEntityPreview(int pPosX, int pPosY, float pScale, float yawDeg, float pitchDeg, float rollDeg, float offsetX, float offsetY, LivingEntity pLivingEntity) {
